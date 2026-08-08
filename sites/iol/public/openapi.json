@@ -1115,7 +1115,8 @@
         },
         "deprecated": false,
         "security": [],
-        "summary": "Obtener token"
+        "summary": "Obtener token",
+        "x-auth-playground-description": "El endpoint `/token` responde **401** con CORS desde el browser, pero si funciona desde un servidor.\n\n1. Completá usuario/contraseña (o refresh) abajo.\n2. Copiá el **curl** y ejecutalo en tu terminal.\n3. Pegá el `access_token` en **Authorization** de la operación protegida."
       }
     }
   },

@@ -25,6 +25,7 @@ export default {
           operationIds: ['Token_Token'],
           scheme: 'bearerAuth',
           tokenResponseFields: ['access_token'],
+          mode: 'samples',
         },
       },
     })

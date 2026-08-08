@@ -110,6 +110,13 @@ export function transform(spec) {
       },
     }
     tokenPost.security = []
+    tokenPost['x-auth-playground-description'] = [
+      'El endpoint `/token` responde **401** con CORS desde el browser, pero si funciona desde un servidor.',
+      '',
+      '1. Completá usuario/contraseña (o refresh) abajo.',
+      '2. Copiá el **curl** y ejecutalo en tu terminal.',
+      '3. Pegá el `access_token` en **Authorization** de la operación protegida.',
+    ].join('\n')
   }
 
   for (const [path, methods] of Object.entries(spec.paths ?? {})) {
