@@ -6,6 +6,6 @@
     "@tailwindcss/vite": "^4.1.0",
     "tailwindcss": "^4.1.0",
     "vitepress": "latest",
-    "vitepress-openapi": "https://pkg.pr.new/vitepress-openapi@e1e2419"
+    "vitepress-openapi": "https://pkg.pr.new/vitepress-openapi@98ecdb4"
   }
 }
