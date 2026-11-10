@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "API de Publicación de Resultados Electorales",
-    "description": "API de Publicación de Resultados Electorales de Elecciones Nacionales, desde 2011. Para su uso puede requerirse autenticación mediante token del tipo JWT.",
+    "description": "API de Publicación de Resultados Electorales de Elecciones Nacionales, desde 2011. La especificación oficial indica que puede requerirse autenticación mediante token del tipo JWT, pero actualmente la API responde sin token.",
     "termsOfService": "https://resultados.mininterior.gob.ar/tos.html",
     "contact": {
       "email": "soportedine@mininterior.gob.ar",
@@ -176,6 +176,7 @@
           }
         },
         "security": [
+          {},
           {
             "bearer_auth": [
               "read"
