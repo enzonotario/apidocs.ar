@@ -396,7 +396,8 @@
           "entidad": {
             "type": "integer",
             "format": "int64",
-            "nullable": true
+            "nullable": true,
+            "description": "Valor numérico que informa el BCRA para agrupar los cheques por entidad. A diferencia del método Deudas, no incluye el nombre de la entidad. El BCRA no documenta si corresponde al código de entidad financiera."
           },
           "detalle": {
             "type": "array",

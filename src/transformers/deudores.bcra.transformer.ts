@@ -26,5 +26,12 @@ export function transform(spec) {
     }
   })
 
+  const chequeEntidad = spec.components?.schemas?.ChequeEntidad?.properties?.entidad
+  if (chequeEntidad) {
+    chequeEntidad.description = 'Valor numérico que informa el BCRA para agrupar los cheques por entidad. '
+      + 'A diferencia del método Deudas, no incluye el nombre de la entidad. '
+      + 'El BCRA no documenta si corresponde al código de entidad financiera.'
+  }
+
   return spec
 }
