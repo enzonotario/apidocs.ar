@@ -16,9 +16,15 @@ export function useTenant() {
     if (typeof querySite === 'string' && config.public.allowQueryOverride) {
       return `/?__site=${encodeURIComponent(subdomain)}`
     }
-    if (import.meta.client && window.location.hostname.endsWith('localhost')) {
-      const port = window.location.port ? `:${window.location.port}` : ''
-      return `${window.location.protocol}//${subdomain}.localhost${port}`
+    if (import.meta.client) {
+      const { hostname, port, protocol } = window.location
+      const portSuffix = port ? `:${port}` : ''
+      if (hostname === 'localhost' || hostname.endsWith('.localhost')) {
+        return `${protocol}//${subdomain}.localhost${portSuffix}`
+      }
+      if (hostname === 'lvh.me' || hostname.endsWith('.lvh.me')) {
+        return `${protocol}//${subdomain}.lvh.me${portSuffix}`
+      }
     }
     return `https://${subdomain}.${config.public.rootDomain}`
   }
@@ -28,9 +34,15 @@ export function useTenant() {
     if (typeof querySite === 'string' && config.public.allowQueryOverride) {
       return '/?__site=portal'
     }
-    if (import.meta.client && window.location.hostname.endsWith('localhost')) {
-      const port = window.location.port ? `:${window.location.port}` : ''
-      return `${window.location.protocol}//localhost${port}`
+    if (import.meta.client) {
+      const { hostname, port, protocol } = window.location
+      const portSuffix = port ? `:${port}` : ''
+      if (hostname === 'localhost' || hostname.endsWith('.localhost')) {
+        return `${protocol}//localhost${portSuffix}`
+      }
+      if (hostname === 'lvh.me' || hostname.endsWith('.lvh.me')) {
+        return `${protocol}//lvh.me${portSuffix}`
+      }
     }
     return `https://${config.public.rootDomain}`
   }

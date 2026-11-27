@@ -43,6 +43,7 @@ export default defineEventHandler((event) => {
     host === rootDomain
     || host === `www.${rootDomain}`
     || host === 'localhost'
+    || host === 'lvh.me'
     || host === '127.0.0.1'
   ) {
     event.context.tenant = { kind: 'portal' }
@@ -51,9 +52,11 @@ export default defineEventHandler((event) => {
 
   const suffix = host.endsWith('.localhost')
     ? '.localhost'
-    : host.endsWith(`.${rootDomain}`)
-      ? `.${rootDomain}`
-      : null
+    : host.endsWith('.lvh.me')
+      ? '.lvh.me'
+      : host.endsWith(`.${rootDomain}`)
+        ? `.${rootDomain}`
+        : null
 
   if (!suffix) {
     throw createError({ statusCode: 404, statusMessage: `Unknown host: ${host}` })

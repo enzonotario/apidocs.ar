@@ -46,13 +46,17 @@ export default defineNuxtConfig({
       ],
       script: [
         {
-          // Sync dark class before first paint to avoid FOUC with v-openapi
+          // Sync dark class before first paint from shared cookie -> localStorage -> system preference
           innerHTML: `(() => {
             try {
-              const saved = localStorage.getItem('vitepress-theme-appearance');
+              const cookieMatch = document.cookie.match(/(?:^|;\\s*)apidocs-theme=(dark|light)(?:;|$)/);
+              const cookieTheme = cookieMatch ? cookieMatch[1] : null;
+              const saved = cookieTheme || localStorage.getItem('vitepress-theme-appearance');
               const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
               if (saved === 'dark' || ((!saved || saved === 'auto') && prefersDark)) {
                 document.documentElement.classList.add('dark');
+              } else if (saved === 'light') {
+                document.documentElement.classList.remove('dark');
               }
             } catch {}
           })();`,

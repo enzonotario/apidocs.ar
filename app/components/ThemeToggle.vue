@@ -1,11 +1,5 @@
 <script setup lang="ts">
-import { useTheme } from 'v-openapi'
-
-const isDark = useTheme().isDark
-
-function toggle() {
-  isDark.value = !isDark.value
-}
+const { isDark, toggle } = useColorTheme()
 </script>
 
 <template>
