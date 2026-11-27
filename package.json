@@ -17,6 +17,7 @@
   },
   "devDependencies": {
     "@antfu/eslint-config": "^5.2.1",
+    "@iconify-json/lucide": "^1.2.160",
     "@types/fs-extra": "^11.0.4",
     "@types/node": "^22.18.0",
     "axios": "^1.11.0",
@@ -32,6 +33,7 @@
   "packageManager": "pnpm@10.15.0",
   "dependencies": {
     "@apidocs.ar/core": "0.0.4",
+    "@nuxt/ui": "^4.13.1",
     "@tailwindcss/vite": "^4.3.5",
     "chart.js": "^4.6.2",
     "chartjs-plugin-datalabels": "^2.2.0",

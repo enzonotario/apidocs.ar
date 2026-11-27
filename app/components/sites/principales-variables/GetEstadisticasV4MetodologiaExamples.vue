@@ -9,79 +9,67 @@ const filterText = ref('')
 async function fetchMetodologiaData() {
   loading.value = true
   error.value = null
-
   try {
     const response = await fetch('https://api.bcra.gob.ar/estadisticas/v4.0/Metodologia?Limit=250&Offset=0')
     const data = await response.json()
-
     if (data.status === 200 && data.results) {
       metodologiaData.value = data.results
-    } else {
-      error.value = 'Error al cargar datos: Respuesta inválida'
     }
-  } catch (err) {
-    error.value = `Error al cargar datos: ${err.message}`
-  } finally {
+    else {
+      error.value = 'Respuesta inválida de la API'
+    }
+  }
+  catch (err) {
+    error.value = err.message
+  }
+  finally {
     loading.value = false
   }
 }
 
 const filteredMetodologiaData = computed(() => {
   if (!filterText.value) return metodologiaData.value
-
   const searchTerm = filterText.value.toLowerCase()
-  return metodologiaData.value.filter(item => 
-    item.detalle.toLowerCase().includes(searchTerm)
-  )
+  return metodologiaData.value.filter(item => item.detalle.toLowerCase().includes(searchTerm))
 })
 
-onMounted(async () => {
-  await fetchMetodologiaData()
-})
+onMounted(fetchMetodologiaData)
 </script>
 
 <template>
   <div class="relative">
-    <div v-if="loading" class="flex justify-center items-center p-8">
-      <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
-    </div>
-
-    <div v-else-if="error" class="bg-red-100 dark:bg-red-900 p-4 rounded space-y-2">
-      <p class="text-red-700 dark:text-red-300">{{ error }}</p>
-      <button @click="fetchMetodologiaData" class="px-4 py-2 bg-primary text-primary-foreground rounded">
-        Reintentar
-      </button>
-    </div>
+    <ExamplesExampleLoading v-if="loading" />
+    <ExamplesExampleError v-else-if="error" :message="error" @retry="fetchMetodologiaData" />
 
     <div v-else>
-      <div class="sticky top-[var(--vp-nav-height)] bg-muted/80 backdrop-blur-sm p-2 rounded-b z-10 mb-4">
-        <input
+      <ExamplesExampleToolbar>
+        <UInput
           v-model="filterText"
-          type="text"
+          icon="i-lucide-search"
           placeholder="Filtrar por detalle..."
-          class="w-full px-4 py-2 bg-muted rounded focus:outline-none focus:ring-2 focus:ring-primary"
+          class="w-full"
         />
-      </div>
+      </ExamplesExampleToolbar>
 
       <h3>Metodología</h3>
 
-      <div class="space-y-4">
-        <div 
-          v-for="item in filteredMetodologiaData" 
-          :key="item.id" 
-          class="p-4 bg-muted rounded-lg border border-transparent hover:border-gray-300 dark:hover:border-gray-700 transition duration-200"
-        >
-          <div class="flex items-start justify-between gap-4">
-            <span class="text-xs text-muted-foreground font-medium">ID: {{ item.id }}</span>
+      <div class="space-y-3">
+        <UCard v-for="item in filteredMetodologiaData" :key="item.id" variant="subtle">
+          <div class="mb-2">
+            <UBadge color="neutral" variant="outline">
+              ID: {{ item.id }}
+            </UBadge>
           </div>
-          <p class="mt-2 text-sm">{{ item.detalle }}</p>
-        </div>
+          <p class="!m-0 text-sm">
+            {{ item.detalle }}
+          </p>
+        </UCard>
       </div>
 
-      <div v-if="filteredMetodologiaData.length === 0 && filterText" class="text-center py-8 text-muted-foreground">
-        No se encontraron resultados para "{{ filterText }}"
-      </div>
+      <ExamplesExampleEmpty
+        v-if="filteredMetodologiaData.length === 0 && filterText"
+        :message="`No se encontraron resultados para &quot;${filterText}&quot;`"
+      />
     </div>
   </div>
 </template>
-

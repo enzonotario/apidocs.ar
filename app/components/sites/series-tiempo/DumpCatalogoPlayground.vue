@@ -1,68 +1,56 @@
-<script setup>
-import { ref } from 'vue'
-import {useOpenapi} from 'v-openapi';
+<script setup lang="ts">
+import { useOpenapi } from 'v-openapi'
 
-const props = defineProps({
-  operationId: {
-    type: String,
-    required: true
-  }
-})
+defineProps<{
+  operationId: string
+}>()
 
 const openapi = useOpenapi()
 
-const catalogs = openapi.getOperation('dump_catalogo').parameters.find(p => p.name === 'catalog_id').schema.enum.map((catalog) => {
-  return {
-    value: catalog,
-    label: openapi.getOperation('dump_catalogo').parameters.find(p => p.name === 'catalog_id').description[catalog]
-  }
-})
+const op = openapi.getOperation('dump_catalogo')
+const catalogs: string[] = op?.parameters?.find((p: any) => p.name === 'catalog_id')?.schema?.enum ?? []
+const filenames: string[] = op?.parameters?.find((p: any) => p.name === 'filename')?.schema?.enum ?? []
 
-const filenames = openapi.getOperation('dump_catalogo').parameters.find(p => p.name === 'filename').schema.enum.map((filename) => {
-  return {
-    value: filename,
-    description: openapi.getOperation('dump_catalogo').parameters.find(p => p.name === 'filename').description[filename]
-  }
-})
-
-const selectedCatalog = ref(catalogs[0].value)
-const selectedFilename = ref(filenames[0].value)
+const selectedCatalog = ref(catalogs[0] ?? '')
+const selectedFilename = ref(filenames[0] ?? '')
+const downloadUrl = computed(() => `https://apis.datos.gob.ar/series/api/dump/${selectedCatalog.value}/${selectedFilename.value}`)
 
 function downloadFile() {
   if (!selectedCatalog.value || !selectedFilename.value) return
-  window.open(`https://apis.datos.gob.ar/series/api/dump/${selectedCatalog.value}/${selectedFilename.value}`, '_blank')
+  window.open(downloadUrl.value, '_blank')
 }
 </script>
 
 <template>
-  <div class="flex flex-col gap-4">
-    <div class="grid grid-cols-2 gap-2 items-center">
-      <label class="font-bold">Catálogo</label>
-      <select v-model="selectedCatalog" class="w-full p-2 rounded">
-        <option v-for="catalog in catalogs" :key="catalog.value" :value="catalog.value">
-          {{ catalog.value }}
-        </option>
-      </select>
+  <UCard variant="subtle">
+    <div class="flex flex-col gap-4">
+      <UFormField label="Catálogo">
+        <USelect
+          v-model="selectedCatalog"
+          :items="catalogs"
+          class="w-full"
+        />
+      </UFormField>
+
+      <UFormField label="Archivo">
+        <USelect
+          v-model="selectedFilename"
+          :items="filenames"
+          class="w-full"
+        />
+      </UFormField>
+
+      <div v-if="selectedCatalog && selectedFilename" class="rounded-md border border-default bg-default/50 p-3 text-xs">
+        <span class="font-semibold">URL:</span>
+        <code class="ml-1 select-all break-all">{{ downloadUrl }}</code>
+      </div>
+
+      <UButton
+        label="Descargar"
+        icon="i-lucide-download"
+        block
+        @click="downloadFile"
+      />
     </div>
-    
-    <div class="grid grid-cols-2 gap-2 items-center">
-      <label class="font-bold">Archivo</label>
-      <select v-model="selectedFilename" class="w-full p-2 rounded">
-        <option v-for="file in filenames" :key="file.value" :value="file.value">
-          {{ file.value }}
-        </option>
-      </select>
-    </div>
-    
-    <div v-if="selectedCatalog && selectedFilename" class="p-3 bg-muted rounded">
-      <strong>URL:</strong> <code class="select-all break-all">https://apis.datos.gob.ar/series/api/dump/{{ selectedCatalog }}/{{ selectedFilename }}</code>
-    </div>
-    
-    <button
-      @click="downloadFile"
-      class="p-2 bg-primary text-primary-foreground rounded"
-    >
-      Descargar
-    </button>
-  </div>
+  </UCard>
 </template>

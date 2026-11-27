@@ -113,33 +113,20 @@ watch(currentPage, async (page) => {
 </script>
 
 <template>
-  <div class="relative">
-    <div class="sticky bg-white/70 dark:bg-gray-900/70 backdrop-blur-sm p-2 top-[var(--vp-nav-height)] z-10 rounded-b grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
-      <label class="flex flex-row items-center gap-2">
-        Provincia:
-        <select v-model="selectedProvincia" class="w-full p-2 bg-muted dark:bg-muted">
-          <option v-for="prov in provincias" :key="prov.id" :value="prov.nombre">
-            {{ prov.nombre }}
-          </option>
-        </select>
-      </label>
-      <label v-if="departamentos.length" class="flex flex-row items-center gap-2">
-        Departamento:
-        <select v-model="selectedDepartamento" class="w-full p-2 bg-muted dark:bg-muted">
-          <option v-for="dep in departamentos" :key="dep.id" :value="dep.nombre">
-            {{ dep.nombre }}
-          </option>
-        </select>
-      </label>
-      <label v-if="localidadesCensales.length" class="flex flex-row items-center gap-2">
-        Localidad Censal:
-        <select v-model="selectedLocalidadCensal" class="w-full p-2 bg-muted dark:bg-muted">
-          <option v-for="loc in localidadesCensales" :key="loc.id" :value="loc.nombre">
-            {{ loc.nombre }}
-          </option>
-        </select>
-      </label>
-    </div>
+  <div class="relative space-y-4">
+    <ExamplesExampleToolbar>
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
+        <UFormField label="Provincia">
+          <USelect v-model="selectedProvincia" :items="provincias.map(p => p.nombre)" class="w-full" />
+        </UFormField>
+        <UFormField v-if="departamentos.length" label="Departamento">
+          <USelect v-model="selectedDepartamento" :items="departamentos.map(d => d.nombre)" class="w-full" />
+        </UFormField>
+        <UFormField v-if="localidadesCensales.length" label="Localidad Censal">
+          <USelect v-model="selectedLocalidadCensal" :items="localidadesCensales.map(l => l.nombre)" class="w-full" />
+        </UFormField>
+      </div>
+    </ExamplesExampleToolbar>
 
     <h3>Calles de {{ selectedLocalidadCensal }}, {{ selectedDepartamento }}, {{ selectedProvincia }}</h3>
     <table v-if="calles.length">
@@ -176,36 +163,41 @@ watch(currentPage, async (page) => {
     </table>
     <div v-else>No hay calles para la selección actual.</div>
 
-    <div v-if="totalPages > 1" class="flex justify-end items-center gap-4 ">
-      <button
-          :disabled="currentPage === 1"
-          @click="currentPage--"
-          class="px-3 py-1 rounded bg-gray-200 dark:bg-gray-700 disabled:opacity-50">
-        Anterior
-      </button>
-      <span>Página {{ currentPage }} de {{ totalPages }}</span>
-      <button
-          :disabled="currentPage === totalPages"
-          @click="currentPage++"
-          class="px-3 py-1 rounded bg-gray-200 dark:bg-gray-700 disabled:opacity-50">
-        Siguiente
-      </button>
+    <div v-if="totalPages > 1" class="flex items-center justify-end gap-3">
+      <UButton
+        label="Anterior"
+        icon="i-lucide-chevron-left"
+        color="neutral"
+        variant="subtle"
+        size="sm"
+        :disabled="currentPage === 1"
+        @click="currentPage--"
+      />
+      <span class="text-sm text-muted">Página {{ currentPage }} de {{ totalPages }}</span>
+      <UButton
+        label="Siguiente"
+        trailing-icon="i-lucide-chevron-right"
+        color="neutral"
+        variant="subtle"
+        size="sm"
+        :disabled="currentPage === totalPages"
+        @click="currentPage++"
+      />
     </div>
 
     <h3>Buscar Direcciones</h3>
     <div class="flex flex-row items-center gap-2">
-      <input
-          v-model="direccionInput"
-          type="text"
-          placeholder="Ej: Urquiza 400"
-          class="p-2 bg-muted rounded"
+      <UInput
+        v-model="direccionInput"
+        placeholder="Ej: Urquiza 400"
+        class="max-w-sm flex-1"
+        @keyup.enter="fetchDirecciones"
       />
-      <button
-          @click="fetchDirecciones"
-          class="p-2 bg-primary text-primary-foreground rounded"
-      >
-        Buscar
-      </button>
+      <UButton
+        label="Buscar"
+        icon="i-lucide-search"
+        @click="fetchDirecciones"
+      />
     </div>
     <table v-if="direcciones.length">
       <thead>

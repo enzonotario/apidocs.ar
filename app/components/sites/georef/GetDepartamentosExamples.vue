@@ -1,9 +1,10 @@
 <script setup>
-import { ref, computed, watch, onMounted, nextTick } from 'vue'
-import { Scatter } from 'vue-chartjs'
 import { Chart as ChartJS, Legend, LinearScale, PointElement, Title, Tooltip } from 'chart.js'
 import ChartDataLabels from 'chartjs-plugin-datalabels'
 import zoomPlugin from 'chartjs-plugin-zoom'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { Scatter } from 'vue-chartjs'
+
 ChartJS.register(Title, Tooltip, Legend, PointElement, LinearScale, ChartDataLabels, zoomPlugin)
 
 const { isDark } = useColorTheme()
@@ -11,6 +12,8 @@ const { isDark } = useColorTheme()
 const provincias = ref([])
 const selectedProvincia = ref('Salta')
 const departamentos = ref([])
+
+const provinciaItems = computed(() => provincias.value.map(p => p.nombre))
 
 async function fetchProvincias() {
   const provData = await (await fetch('https://apis.datos.gob.ar/georef/api/provincias?orden=id&aplanar=true&campos=estandar&max=30&inicio=0&exacto=true&formato=json')).json()
@@ -33,12 +36,7 @@ function getBounds(deps) {
   }
   const padLat = (maxLat - minLat) * 0.1 || 0.1
   const padLon = (maxLon - minLon) * 0.1 || 0.1
-  return {
-    minLat: minLat - padLat,
-    maxLat: maxLat + padLat,
-    minLon: minLon - padLon,
-    maxLon: maxLon + padLon
-  }
+  return { minLat: minLat - padLat, maxLat: maxLat + padLat, minLon: minLon - padLon, maxLon: maxLon + padLon }
 }
 
 const chartOptionsRef = ref({
@@ -47,55 +45,31 @@ const chartOptionsRef = ref({
     legend: { display: false },
     tooltip: {
       callbacks: {
-        label: function(context) {
+        label(context) {
           const d = context.raw
           return `${d.nombre}: (${d.y.toFixed(2)}, ${d.x.toFixed(2)})`
-        }
-      }
+        },
+      },
     },
     datalabels: {
       align: 'top',
       anchor: 'end',
       font: { size: 10 },
-      formatter: function(value) {
-        return value.nombre
-      },
-      color: isDark.value ? 'white' : 'black'
+      formatter: value => value.nombre,
+      color: isDark.value ? 'white' : 'black',
     },
     zoom: {
-      pan: {
-        enabled: true,
-        mode: 'xy',
-        modifierKey: null
-      },
-      zoom: {
-        wheel: {
-          enabled: true
-        },
-        pinch: {
-          enabled: true
-        },
-        mode: 'xy'
-      }
-    }
+      pan: { enabled: true, mode: 'xy', modifierKey: null },
+      zoom: { wheel: { enabled: true }, pinch: { enabled: true }, mode: 'xy' },
+    },
   },
   scales: {
-    x: {
-      title: { display: true, text: 'Longitud' },
-      min: undefined,
-      max: undefined
-    },
-    y: {
-      title: { display: true, text: 'Latitud' },
-      min: undefined,
-      max: undefined
-    }
-  }
+    x: { title: { display: true, text: 'Longitud' }, min: undefined, max: undefined },
+    y: { title: { display: true, text: 'Latitud' }, min: undefined, max: undefined },
+  },
 })
 
-onMounted(async () => {
-  await fetchProvincias()
-})
+onMounted(fetchProvincias)
 
 watch(selectedProvincia, async (prov) => {
   if (prov) {
@@ -110,62 +84,63 @@ watch(selectedProvincia, async (prov) => {
 }, { immediate: true })
 
 const chartData = computed(() => ({
-  datasets: [
-    {
-      label: 'Departamentos',
-      data: departamentos.value.map(d => ({
-        x: d.centroide_lon,
-        y: d.centroide_lat,
-        nombre: d.nombre_completo
-      })),
-      backgroundColor: isDark.value ? 'rgba(255,255,255,0.8)' : 'rgba(54,162,235,0.8)',
-      pointRadius: 7,
-      pointHoverRadius: 10
-    }
-  ]
+  datasets: [{
+    label: 'Departamentos',
+    data: departamentos.value.map(d => ({
+      x: d.centroide_lon,
+      y: d.centroide_lat,
+      nombre: d.nombre_completo,
+    })),
+    backgroundColor: isDark.value ? 'rgba(255,255,255,0.8)' : 'rgba(54,162,235,0.8)',
+    pointRadius: 7,
+    pointHoverRadius: 10,
+  }],
 }))
 </script>
 
 <template>
-  <div class="relative">
-    <div class="sticky bg-white/70 dark:bg-gray-900/70 backdrop-blur-sm p-2 top-[var(--vp-nav-height)] z-10 rounded-b">
-      <label>
-        Provincia:
-        <select v-model="selectedProvincia" class="w-full max-w-64 p-2 bg-muted dark:bg-muted">
-          <option v-for="prov in provincias" :key="prov.id" :value="prov.nombre">
-            {{ prov.nombre }}
-          </option>
-        </select>
-      </label>
-    </div>
+  <div class="relative space-y-6">
+    <ExamplesExampleToolbar>
+      <UFormField label="Provincia" class="max-w-xs">
+        <USelect v-model="selectedProvincia" :items="provinciaItems" class="w-full" />
+      </UFormField>
+    </ExamplesExampleToolbar>
 
-    <h3>Distribución geográfica de Departamentos de {{ selectedProvincia }}</h3>
-    <Scatter :data="chartData" :options="chartOptionsRef" :plugins="[ChartDataLabels, zoomPlugin]" :width="500" :height="400"/>
+    <UCard variant="outline">
+      <template #header>
+        <h3 class="!m-0 text-base font-semibold">
+          Distribución geográfica de Departamentos de {{ selectedProvincia }}
+        </h3>
+      </template>
+      <Scatter :data="chartData" :options="chartOptionsRef" :plugins="[ChartDataLabels, zoomPlugin]" :width="500" :height="400" />
+    </UCard>
 
     <h3>Departamentos de {{ selectedProvincia }}</h3>
-    <table>
-      <thead>
-      <tr>
-        <th>Nombre completo</th>
-        <th>Nombre</th>
-        <th>Categoría</th>
-        <th>Fuente</th>
-        <th>Latitud</th>
-        <th>Longitud</th>
-        <th>Intersección prov.</th>
-      </tr>
-      </thead>
-      <tbody>
-      <tr v-for="dep in departamentos" :key="dep.id">
-        <td>{{ dep.nombre_completo }}</td>
-        <td>{{ dep.nombre }}</td>
-        <td>{{ dep.categoria }}</td>
-        <td>{{ dep.fuente }}</td>
-        <td>{{ dep.centroide_lat.toFixed(4) }}</td>
-        <td>{{ dep.centroide_lon.toFixed(4) }}</td>
-        <td>{{ dep.provincia_interseccion.toFixed(4) }}</td>
-      </tr>
-      </tbody>
-    </table>
+    <div class="overflow-x-auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Nombre completo</th>
+            <th>Nombre</th>
+            <th>Categoría</th>
+            <th>Fuente</th>
+            <th>Latitud</th>
+            <th>Longitud</th>
+            <th>Intersección prov.</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="dep in departamentos" :key="dep.id">
+            <td>{{ dep.nombre_completo }}</td>
+            <td>{{ dep.nombre }}</td>
+            <td>{{ dep.categoria }}</td>
+            <td>{{ dep.fuente }}</td>
+            <td>{{ dep.centroide_lat.toFixed(4) }}</td>
+            <td>{{ dep.centroide_lon.toFixed(4) }}</td>
+            <td>{{ dep.provincia_interseccion.toFixed(4) }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 </template>

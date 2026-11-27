@@ -6,7 +6,9 @@ const layoutName = computed(() => (isDocs.value ? 'docs' : 'portal'))
 </script>
 
 <template>
-  <NuxtLayout :name="layoutName">
-    <NuxtPage />
-  </NuxtLayout>
+  <UApp>
+    <NuxtLayout :name="layoutName">
+      <NuxtPage />
+    </NuxtLayout>
+  </UApp>
 </template>

@@ -286,76 +286,86 @@ function getColor(index, alpha = 1) {
       </div>
     </div>
 
-    <div class="p-3 rounded border space-y-2">
-      <div class="space-y-2">
-        <h4 class="!mt-0">Filtros adicionales</h4>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="flex flex-col gap-1">
-            <label class="block text-sm font-medium">Modo de representación</label>
-            <select v-model="representationMode" class="w-full p-2 bg-muted rounded">
-              <option value="value">Valor</option>
-              <option value="change">Cambio</option>
-              <option value="percent_change">Cambio porcentual</option>
-              <option value="change_a_year_ago">Cambio respecto al año anterior</option>
-              <option value="percent_change_a_year_ago">Cambio porcentual respecto al año anterior</option>
-            </select>
-          </div>
+    <UCard variant="subtle">
+      <template #header>
+        <h4 class="!m-0 text-sm font-semibold">
+          Filtros adicionales
+        </h4>
+      </template>
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <UFormField label="Modo de representación">
+          <USelect
+            v-model="representationMode"
+            :items="[
+              { label: 'Valor', value: 'value' },
+              { label: 'Cambio', value: 'change' },
+              { label: 'Cambio porcentual', value: 'percent_change' },
+              { label: 'Cambio respecto al año anterior', value: 'change_a_year_ago' },
+              { label: 'Cambio porcentual respecto al año anterior', value: 'percent_change_a_year_ago' },
+            ]"
+            value-key="value"
+            class="w-full"
+          />
+        </UFormField>
 
-          <div class="flex flex-col gap-1">
-            <label class="block text-sm font-medium">Agregación</label>
-            <select v-model="collapseAggregation" class="w-full p-2 bg-muted rounded">
-              <option value="avg">Promedio</option>
-              <option value="sum">Suma</option>
-              <option value="end_of_period">Fin de período</option>
-              <option value="min">Mínimo</option>
-              <option value="max">Máximo</option>
-            </select>
-          </div>
+        <UFormField label="Agregación">
+          <USelect
+            v-model="collapseAggregation"
+            :items="[
+              { label: 'Promedio', value: 'avg' },
+              { label: 'Suma', value: 'sum' },
+              { label: 'Fin de período', value: 'end_of_period' },
+              { label: 'Mínimo', value: 'min' },
+              { label: 'Máximo', value: 'max' },
+            ]"
+            value-key="value"
+            class="w-full"
+          />
+        </UFormField>
 
-          <div class="flex flex-col gap-1">
-            <label class="block text-sm font-medium">Intervalo de tiempo</label>
-            <select v-model="collapse" class="w-full p-2 bg-muted rounded">
-              <option value="year">Anual</option>
-              <option value="semester">Semestral</option>
-              <option value="quarter">Trimestral</option>
-              <option value="month">Mensual</option>
-              <option value="week">Semanal</option>
-              <option value="day">Diario</option>
-            </select>
-          </div>
+        <UFormField label="Intervalo de tiempo">
+          <USelect
+            v-model="collapse"
+            :items="[
+              { label: 'Anual', value: 'year' },
+              { label: 'Semestral', value: 'semester' },
+              { label: 'Trimestral', value: 'quarter' },
+              { label: 'Mensual', value: 'month' },
+              { label: 'Semanal', value: 'week' },
+              { label: 'Diario', value: 'day' },
+            ]"
+            value-key="value"
+            class="w-full"
+          />
+        </UFormField>
 
-          <div class="flex flex-col gap-1">
-            <label class="block text-sm font-medium">Orden</label>
-            <select v-model="sortOrder" class="w-full p-2 bg-muted rounded">
-              <option value="asc">Ascendente</option>
-              <option value="desc">Descendente</option>
-            </select>
-          </div>
+        <UFormField label="Orden">
+          <USelect
+            v-model="sortOrder"
+            :items="[
+              { label: 'Ascendente', value: 'asc' },
+              { label: 'Descendente', value: 'desc' },
+            ]"
+            value-key="value"
+            class="w-full"
+          />
+        </UFormField>
 
-          <div class="flex flex-col gap-1">
-            <label class="block text-sm font-medium">Fecha de inicio</label>
-            <input type="text" v-model="startDate" placeholder="AAAA-MM-DD" class="w-full p-2 bg-muted rounded" />
-          </div>
+        <UFormField label="Fecha de inicio">
+          <UInput v-model="startDate" placeholder="AAAA-MM-DD" class="w-full" />
+        </UFormField>
 
-          <div class="flex flex-col gap-1">
-            <label class="block text-sm font-medium">Fecha de fin</label>
-            <input type="text" v-model="endDate" placeholder="AAAA-MM-DD" class="w-full p-2 bg-muted rounded" />
-          </div>
-
-        </div>
+        <UFormField label="Fecha de fin">
+          <UInput v-model="endDate" placeholder="AAAA-MM-DD" class="w-full" />
+        </UFormField>
       </div>
-    </div>
+    </UCard>
 
     <h3>URL</h3>
     <code class="select-all break-all">{{ apiUrl }}</code>
 
-    <div v-if="loading" class="text-center">
-      Cargando datos...
-    </div>
-
-    <div v-else-if="error" class="text-center text-red-500">
-      {{ error }}
-    </div>
+    <ExamplesExampleLoading v-if="loading" />
+    <ExamplesExampleError v-else-if="error" :message="error" :retryable="false" />
 
     <template v-else-if="data">
       <h3>Gráfico de series de tiempo</h3>

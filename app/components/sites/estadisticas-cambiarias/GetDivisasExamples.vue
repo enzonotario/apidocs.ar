@@ -9,52 +9,51 @@ const filterText = ref('')
 async function fetchDivisasData() {
   loading.value = true
   error.value = null
-
   try {
     const response = await fetch('https://api.bcra.gob.ar/estadisticascambiarias/v1.0/Maestros/Divisas')
     const data = await response.json()
-
     if (data.status === 200 && data.results) {
       divisasData.value = data.results
-    } else {
-      error.value = 'Error al cargar datos: Respuesta inválida'
     }
-  } catch (err) {
-    error.value = `Error al cargar datos: ${err.message}`
-  } finally {
+    else {
+      error.value = 'Respuesta inválida de la API'
+    }
+  }
+  catch (err) {
+    error.value = err.message
+  }
+  finally {
     loading.value = false
   }
 }
 
 const filteredDivisasData = computed(() => {
   if (!filterText.value) return divisasData.value
-
   const searchTerm = filterText.value.toLowerCase()
-  return divisasData.value.filter(item => 
-    item.codigo.toLowerCase().includes(searchTerm) || 
-    item.denominacion.toLowerCase().includes(searchTerm)
+  return divisasData.value.filter(item =>
+    item.codigo.toLowerCase().includes(searchTerm)
+    || item.denominacion.toLowerCase().includes(searchTerm),
   )
 })
 
-onMounted(async () => {
-  await fetchDivisasData()
-})
+onMounted(fetchDivisasData)
 </script>
 
 <template>
   <div class="relative">
-    <div v-if="loading" class="flex justify-center items-center p-8">
-      <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
-    </div>
-
-    <div v-else-if="error" class="bg-red-100 dark:bg-red-900 p-4 rounded space-y-2">
-      <p class="text-red-700 dark:text-red-300">{{ error }}</p>
-      <button @click="fetchDivisasData" class="px-4 py-2 bg-primary text-primary-foreground rounded">
-        Reintentar
-      </button>
-    </div>
+    <ExamplesExampleLoading v-if="loading" />
+    <ExamplesExampleError v-else-if="error" :message="error" @retry="fetchDivisasData" />
 
     <div v-else>
+      <ExamplesExampleToolbar>
+        <UInput
+          v-model="filterText"
+          icon="i-lucide-search"
+          placeholder="Filtrar por código o denominación..."
+          class="w-full"
+        />
+      </ExamplesExampleToolbar>
+
       <h3>Divisas</h3>
 
       <table>
@@ -66,11 +65,13 @@ onMounted(async () => {
         </thead>
         <tbody>
           <tr v-for="divisa in filteredDivisasData" :key="divisa.codigo">
-            <td>{{ divisa.codigo }}</td>
+            <td><UBadge color="neutral" variant="subtle">{{ divisa.codigo }}</UBadge></td>
             <td>{{ divisa.denominacion }}</td>
           </tr>
         </tbody>
       </table>
+
+      <ExamplesExampleEmpty v-if="filteredDivisasData.length === 0" />
     </div>
   </div>
 </template>

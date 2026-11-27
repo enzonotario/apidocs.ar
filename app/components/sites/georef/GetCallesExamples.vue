@@ -1,6 +1,5 @@
 <script setup>
-import { ref, watch, onMounted } from 'vue'
-const { isDark } = useColorTheme()
+import { computed, onMounted, ref, watch } from 'vue'
 
 const provincias = ref([])
 const selectedProvincia = ref('Salta')
@@ -14,6 +13,10 @@ const perPage = 10
 const currentPage = ref(1)
 const totalPages = ref(1)
 const totalCalles = ref(0)
+
+const provinciaItems = computed(() => provincias.value.map(p => p.nombre))
+const departamentoItems = computed(() => departamentos.value.map(d => d.nombre))
+const localidadItems = computed(() => localidadesCensales.value.map(l => l.nombre))
 
 async function fetchProvincias() {
   const provData = await (await fetch('https://apis.datos.gob.ar/georef/api/provincias?orden=id&aplanar=true&campos=estandar&max=30&inicio=0&exacto=true&formato=json')).json()
@@ -51,9 +54,7 @@ async function fetchCalles(page = 1) {
   totalPages.value = Math.max(1, Math.ceil(totalCalles.value / perPage))
 }
 
-onMounted(async () => {
-  await fetchProvincias()
-})
+onMounted(fetchProvincias)
 
 watch(selectedProvincia, async (prov) => {
   if (prov) {
@@ -76,89 +77,83 @@ watch(selectedLocalidadCensal, async (loc) => {
   }
 }, { immediate: true })
 
-watch(currentPage, async (page) => {
-  await fetchCalles(page)
-})
+watch(currentPage, page => fetchCalles(page))
 </script>
 
 <template>
-  <div class="relative">
-    <div class="sticky bg-white/70 dark:bg-gray-900/70 backdrop-blur-sm p-2 top-[var(--vp-nav-height)] z-10 rounded-b grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
-      <label class="flex flex-row items-center gap-2">
-        Provincia:
-        <select v-model="selectedProvincia" class="w-full p-2 bg-muted dark:bg-muted">
-          <option v-for="prov in provincias" :key="prov.id" :value="prov.nombre">
-            {{ prov.nombre }}
-          </option>
-        </select>
-      </label>
-      <label v-if="departamentos.length" class="flex flex-row items-center gap-2">
-        Departamento:
-        <select v-model="selectedDepartamento" class="w-full p-2 bg-muted dark:bg-muted">
-          <option v-for="dep in departamentos" :key="dep.id" :value="dep.nombre">
-            {{ dep.nombre }}
-          </option>
-        </select>
-      </label>
-      <label v-if="localidadesCensales.length" class="flex flex-row items-center gap-2">
-        Localidad Censal:
-        <select v-model="selectedLocalidadCensal" class="w-full p-2 bg-muted dark:bg-muted">
-          <option v-for="loc in localidadesCensales" :key="loc.id" :value="loc.nombre">
-            {{ loc.nombre }}
-          </option>
-        </select>
-      </label>
-    </div>
+  <div class="relative space-y-4">
+    <ExamplesExampleToolbar>
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
+        <UFormField label="Provincia">
+          <USelect v-model="selectedProvincia" :items="provinciaItems" class="w-full" />
+        </UFormField>
+        <UFormField v-if="departamentos.length" label="Departamento">
+          <USelect v-model="selectedDepartamento" :items="departamentoItems" class="w-full" />
+        </UFormField>
+        <UFormField v-if="localidadesCensales.length" label="Localidad Censal">
+          <USelect v-model="selectedLocalidadCensal" :items="localidadItems" class="w-full" />
+        </UFormField>
+      </div>
+    </ExamplesExampleToolbar>
 
     <h3>Calles de {{ selectedLocalidadCensal }}, {{ selectedDepartamento }}, {{ selectedProvincia }}</h3>
-    <table v-if="calles.length">
-      <thead>
-      <tr>
-        <th>Nombre</th>
-        <th>Nomenclatura</th>
-        <th>Categoría</th>
-        <th>Fuente</th>
-        <th>Altura Inicio Izq</th>
-        <th>Altura Inicio Der</th>
-        <th>Altura Fin Izq</th>
-        <th>Altura Fin Der</th>
-        <th>Departamento</th>
-        <th>Provincia</th>
-        <th>Localidad Censal</th>
-      </tr>
-      </thead>
-      <tbody>
-      <tr v-for="c in calles" :key="c.id">
-        <td>{{ c.nombre }}</td>
-        <td>{{ c.nomenclatura }}</td>
-        <td>{{ c.categoria }}</td>
-        <td>{{ c.fuente }}</td>
-        <td>{{ c.altura_inicio_izquierda }}</td>
-        <td>{{ c.altura_inicio_derecha }}</td>
-        <td>{{ c.altura_fin_izquierda }}</td>
-        <td>{{ c.altura_fin_derecha }}</td>
-        <td>{{ c.departamento_nombre }}</td>
-        <td>{{ c.provincia_nombre }}</td>
-        <td>{{ c.localidad_censal_nombre }}</td>
-      </tr>
-      </tbody>
-    </table>
-    <div v-else>No hay calles para la selección actual.</div>
 
-    <div v-if="totalPages > 1" class="flex justify-end items-center gap-4 ">
-      <button
-          :disabled="currentPage === 1"
-          @click="currentPage--"
-          class="px-3 py-1 rounded bg-gray-200 dark:bg-gray-700 disabled:opacity-50">
-        Anterior
-      </button>
-      <span>Página {{ currentPage }} de {{ totalPages }}</span>
-      <button
-          :disabled="currentPage === totalPages"
-          @click="currentPage++"
-          class="px-3 py-1 rounded bg-gray-200 dark:bg-gray-700 disabled:opacity-50">
-        Siguiente
-      </button>
+    <div v-if="calles.length" class="overflow-x-auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Nomenclatura</th>
+            <th>Categoría</th>
+            <th>Fuente</th>
+            <th>Altura Inicio Izq</th>
+            <th>Altura Inicio Der</th>
+            <th>Altura Fin Izq</th>
+            <th>Altura Fin Der</th>
+            <th>Departamento</th>
+            <th>Provincia</th>
+            <th>Localidad Censal</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="c in calles" :key="c.id">
+            <td>{{ c.nombre }}</td>
+            <td>{{ c.nomenclatura }}</td>
+            <td>{{ c.categoria }}</td>
+            <td>{{ c.fuente }}</td>
+            <td>{{ c.altura_inicio_izquierda }}</td>
+            <td>{{ c.altura_inicio_derecha }}</td>
+            <td>{{ c.altura_fin_izquierda }}</td>
+            <td>{{ c.altura_fin_derecha }}</td>
+            <td>{{ c.departamento_nombre }}</td>
+            <td>{{ c.provincia_nombre }}</td>
+            <td>{{ c.localidad_censal_nombre }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <ExamplesExampleEmpty v-else message="No hay calles para la selección actual." />
+
+    <div v-if="totalPages > 1" class="flex items-center justify-end gap-3">
+      <UButton
+        label="Anterior"
+        icon="i-lucide-chevron-left"
+        color="neutral"
+        variant="subtle"
+        size="sm"
+        :disabled="currentPage === 1"
+        @click="currentPage--"
+      />
+      <span class="text-sm text-muted">Página {{ currentPage }} de {{ totalPages }}</span>
+      <UButton
+        label="Siguiente"
+        trailing-icon="i-lucide-chevron-right"
+        color="neutral"
+        variant="subtle"
+        size="sm"
+        :disabled="currentPage === totalPages"
+        @click="currentPage++"
+      />
     </div>
   </div>
 </template>

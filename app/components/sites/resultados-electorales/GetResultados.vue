@@ -254,109 +254,104 @@ watch([anioEleccion, tipoRecuento, tipoEleccion, categoriaId, distritoId, seccio
 
 <template>
   <div class="relative space-y-6">
-    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
-      <label class="flex flex-row items-center gap-2">
-        Año Elección:
-        <select v-model="anioEleccion" class="w-full p-2 bg-muted dark:bg-muted">
-          <option value="2011">2011</option>
-          <option value="2013">2013</option>
-          <option value="2015">2015</option>
-          <option value="2017">2017</option>
-          <option value="2019">2019</option>
-          <option value="2021">2021</option>
-          <option value="2023">2023</option>
-        </select>
-      </label>
-      <label class="flex flex-row items-center gap-2">
-        Tipo Recuento:
-        <select v-model="tipoRecuento" class="w-full p-2 bg-muted dark:bg-muted">
-          <option value="1">Recuento Provisional</option>
-        </select>
-      </label>
-      <label class="flex flex-row items-center gap-2">
-        Tipo Elección:
-        <select v-model="tipoEleccion" class="w-full p-2 bg-muted dark:bg-muted">
-          <option value="1">PASO</option>
-          <option value="2">Elecciones Generales</option>
-          <option value="3">Segunda Vuelta</option>
-        </select>
-      </label>
-      <label class="flex flex-row items-center gap-2">
-        Categoría:
-        <select v-model="categoriaId" class="w-full p-2 bg-muted dark:bg-muted">
-          <option value="1">Presidente</option>
-          <option value="2">Senadores Nacionales</option>
-          <option value="3">Diputados Nacionales</option>
-          <option value="4">Gobernador</option>
-          <option value="5">Legisladores Provinciales</option>
-        </select>
-      </label>
-      <label class="flex flex-row items-center gap-2">
-        Distrito:
-        <input type="text" v-model="distritoId" placeholder="Ej: 1" class="w-full p-2 bg-muted dark:bg-muted">
-      </label>
-      <label class="flex flex-row items-center gap-2">
-        Sección Provincial:
-        <input type="text" v-model="seccionProvincialId" placeholder="Ej: 0" class="w-full p-2 bg-muted dark:bg-muted">
-      </label>
-      <label class="flex flex-row items-center gap-2">
-        Sección:
-        <input type="text" v-model="seccionId" placeholder="Ej: 3" class="w-full p-2 bg-muted dark:bg-muted">
-      </label>
-      <label class="flex flex-row items-center gap-2">
-        Circuito:
-        <input type="text" v-model="circuitoId" placeholder="Ej: 000039" class="w-full p-2 bg-muted dark:bg-muted">
-      </label>
-      <label class="flex flex-row items-center gap-2">
-        Mesa:
-        <input type="text" v-model="mesaId" placeholder="Ej: 1244" class="w-full p-2 bg-muted dark:bg-muted">
-      </label>
-    </div>
+    <ExamplesExampleToolbar :sticky="false">
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
+        <UFormField label="Año Elección">
+          <USelect
+            v-model="anioEleccion"
+            :items="['2011', '2013', '2015', '2017', '2019', '2021', '2023']"
+            class="w-full"
+          />
+        </UFormField>
+        <UFormField label="Tipo Recuento">
+          <USelect
+            v-model="tipoRecuento"
+            :items="[{ label: 'Recuento Provisional', value: '1' }]"
+            value-key="value"
+            class="w-full"
+          />
+        </UFormField>
+        <UFormField label="Tipo Elección">
+          <USelect
+            v-model="tipoEleccion"
+            :items="[
+              { label: 'PASO', value: '1' },
+              { label: 'Elecciones Generales', value: '2' },
+              { label: 'Segunda Vuelta', value: '3' },
+            ]"
+            value-key="value"
+            class="w-full"
+          />
+        </UFormField>
+        <UFormField label="Categoría">
+          <USelect
+            v-model="categoriaId"
+            :items="[
+              { label: 'Presidente', value: '1' },
+              { label: 'Senadores Nacionales', value: '2' },
+              { label: 'Diputados Nacionales', value: '3' },
+              { label: 'Gobernador', value: '4' },
+              { label: 'Legisladores Provinciales', value: '5' },
+            ]"
+            value-key="value"
+            class="w-full"
+          />
+        </UFormField>
+        <UFormField label="Distrito">
+          <UInput v-model="distritoId" placeholder="Ej: 1" class="w-full" />
+        </UFormField>
+        <UFormField label="Sección Provincial">
+          <UInput v-model="seccionProvincialId" placeholder="Ej: 0" class="w-full" />
+        </UFormField>
+        <UFormField label="Sección">
+          <UInput v-model="seccionId" placeholder="Ej: 3" class="w-full" />
+        </UFormField>
+        <UFormField label="Circuito">
+          <UInput v-model="circuitoId" placeholder="Ej: 000039" class="w-full" />
+        </UFormField>
+        <UFormField label="Mesa">
+          <UInput v-model="mesaId" placeholder="Ej: 1244" class="w-full" />
+        </UFormField>
+      </div>
+    </ExamplesExampleToolbar>
 
-    <div v-if="loading" class="flex justify-center items-center p-8">
-      <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
-    </div>
-
-    <div v-else-if="error" class="p-4 bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 rounded my-4">
-      {{ error }}
-    </div>
+    <ExamplesExampleLoading v-if="loading" />
+    <ExamplesExampleError v-else-if="error" :message="error" :retryable="false" />
 
     <div v-else-if="resultados" class="flex flex-col space-y-6">
       <div class="space-y-4">
         <h3 class="!mt-0">Estado del Recuento</h3>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="p-3 bg-muted rounded">
-            <h4 class="!mt-0 text-muted-foreground">Mesas</h4>
-            <div class="flex justify-between items-center">
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <UCard variant="subtle">
+            <h4 class="!mt-0 text-sm text-muted">Mesas</h4>
+            <div class="flex items-center justify-between">
               <div>
                 <div class="text-2xl font-bold">{{ resultados.estadoRecuento.mesasTotalizadas.toLocaleString() }}</div>
-                <div v-if="Number(resultados.estadoRecuento.mesasEsperadas) > 0"
-                     class="text-sm text-muted-foreground">
+                <div v-if="Number(resultados.estadoRecuento.mesasEsperadas) > 0" class="text-sm text-muted">
                   de {{ resultados.estadoRecuento.mesasEsperadas }}
                 </div>
               </div>
-              <div v-if="Number(resultados.estadoRecuento.mesasEsperadas) > 0"
-                   class="text-xl font-bold text-primary">
+              <UBadge v-if="Number(resultados.estadoRecuento.mesasEsperadas) > 0" color="primary" variant="subtle" size="lg">
                 {{ resultados.estadoRecuento.mesasTotalizadasPorcentaje.toFixed(1) }}%
-              </div>
+              </UBadge>
             </div>
-          </div>
-          <div class="p-3 bg-muted rounded">
-            <h4 class="!mt-0 text-muted-foreground">Electores</h4>
+          </UCard>
+          <UCard variant="subtle">
+            <h4 class="!mt-0 text-sm text-muted">Electores</h4>
             <div class="text-2xl font-bold">{{ resultados.estadoRecuento.cantidadElectores.toLocaleString() }}</div>
-          </div>
-          <div class="p-3 bg-muted rounded">
-            <h4 class="!mt-0 text-muted-foreground">Participación</h4>
-            <div class="flex justify-between items-center">
+          </UCard>
+          <UCard variant="subtle">
+            <h4 class="!mt-0 text-sm text-muted">Participación</h4>
+            <div class="flex items-center justify-between">
               <div>
                 <div class="text-2xl font-bold">{{ resultados.estadoRecuento.cantidadVotantes.toLocaleString() }}</div>
-                <div class="text-sm text-muted-foreground">votantes</div>
+                <div class="text-sm text-muted">votantes</div>
               </div>
-              <div class="text-xl font-bold text-primary">
+              <UBadge color="primary" variant="subtle" size="lg">
                 {{ resultados?.estadoRecuento?.participacionPorcentaje?.toFixed(1) }}%
-              </div>
+              </UBadge>
             </div>
-          </div>
+          </UCard>
         </div>
         <div class="text-sm text-muted-foreground">
           Última actualización: {{ new Date(resultados.fechaTotalizacion).toLocaleString() }}

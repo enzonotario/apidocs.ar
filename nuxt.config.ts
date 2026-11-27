@@ -1,8 +1,14 @@
-import tailwindcss from '@tailwindcss/vite'
-
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
+
+  modules: ['@nuxt/ui'],
+
+  ui: {
+    // Keep shared cross-subdomain cookie + v-openapi dark mode
+    colorMode: false,
+    fonts: false,
+  },
 
   css: [
     'v-openapi/standalone.css',
@@ -12,10 +18,6 @@ export default defineNuxtConfig({
 
   build: {
     transpile: ['v-openapi', 'vitepress-openapi'],
-  },
-
-  vite: {
-    plugins: [tailwindcss()],
   },
 
   nitro: {

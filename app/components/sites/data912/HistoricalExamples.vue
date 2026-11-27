@@ -1,7 +1,8 @@
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue'
+import { Chart as ChartJS, CategoryScale, Legend, LinearScale, LineElement, PointElement, Title, Tooltip } from 'chart.js'
+import { computed, onMounted, ref } from 'vue'
 import { Line } from 'vue-chartjs'
-import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend } from 'chart.js'
+
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend)
 
 const props = defineProps({
@@ -24,10 +25,12 @@ async function fetchData() {
     const response = await fetch(`${props.urlBase}${ticker.value}`)
     if (!response.ok) throw new Error(`HTTP ${response.status}`)
     data.value = await response.json()
-  } catch (err) {
-    error.value = `Error al cargar datos: ${err.message}`
+  }
+  catch (err) {
+    error.value = err.message
     data.value = []
-  } finally {
+  }
+  finally {
     loading.value = false
   }
 }
@@ -45,12 +48,14 @@ const filteredData = computed(() => {
 const chartData = computed(() => {
   if (!filteredData.value.length) return null
   return {
-    labels: filteredData.value.map(item => new Date(item.date).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: '2-digit' })),
+    labels: filteredData.value.map(item =>
+      new Date(item.date).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: '2-digit' }),
+    ),
     datasets: [{
-      label: `${ticker.value} - Cierre`,
+      label: `${ticker.value.toUpperCase()} - Cierre`,
       data: filteredData.value.map(item => item.c),
-      borderColor: isDark.value ? 'rgba(75, 192, 192, 1)' : 'rgba(54, 162, 235, 1)',
-      backgroundColor: isDark.value ? 'rgba(75, 192, 192, 0.2)' : 'rgba(54, 162, 235, 0.2)',
+      borderColor: isDark.value ? 'rgba(56, 189, 248, 1)' : 'rgba(2, 132, 199, 1)',
+      backgroundColor: isDark.value ? 'rgba(56, 189, 248, 0.2)' : 'rgba(2, 132, 199, 0.15)',
       borderWidth: 2,
       tension: 0.1,
       pointRadius: filteredData.value.length > 200 ? 0 : 2,
@@ -66,7 +71,7 @@ const chartOptions = {
     title: { display: false },
     tooltip: {
       callbacks: {
-        label: (ctx) => `${ctx.dataset.label}: ${new Intl.NumberFormat('es-AR', { maximumFractionDigits: 2 }).format(ctx.parsed.y)}`,
+        label: ctx => `${ctx.dataset.label}: ${new Intl.NumberFormat('es-AR', { maximumFractionDigits: 2 }).format(ctx.parsed.y)}`,
       },
     },
   },
@@ -74,71 +79,73 @@ const chartOptions = {
     y: {
       beginAtZero: false,
       ticks: {
-        callback: (v) => new Intl.NumberFormat('es-AR', { notation: 'compact', maximumFractionDigits: 1 }).format(v),
+        callback: v => new Intl.NumberFormat('es-AR', { notation: 'compact', maximumFractionDigits: 1 }).format(v),
       },
     },
     x: { title: { display: true, text: 'Fecha' } },
   },
 }
 
-const fmt = (n) => n != null ? new Intl.NumberFormat('es-AR', { maximumFractionDigits: 2 }).format(n) : '-'
-const fmtPct = (n) => n != null ? `${(n * 100).toFixed(2)}%` : '-'
-
-watch(timeRange, () => {})
+const fmt = n => n != null ? new Intl.NumberFormat('es-AR', { maximumFractionDigits: 2 }).format(n) : '-'
+const fmtPct = n => n != null ? `${(n * 100).toFixed(2)}%` : '-'
 
 onMounted(fetchData)
 </script>
 
 <template>
-  <div class="relative">
-    <div class="sticky top-[var(--vp-nav-height)] bg-muted/80 backdrop-blur-sm p-2 rounded-b z-10 mb-4">
-      <div class="flex gap-4 items-end">
-        <div class="flex-1">
-          <label class="block mb-2 font-medium text-sm">Ticker</label>
-          <input
+  <div class="relative space-y-6">
+    <ExamplesExampleToolbar>
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-end">
+        <UFormField label="Ticker" class="flex-1">
+          <UInput
             v-model="ticker"
-            type="text"
             :placeholder="`Ej: ${defaultTicker}`"
-            class="w-full px-4 py-2 bg-muted rounded focus:outline-none focus:ring-2 focus:ring-primary uppercase"
+            class="w-full"
+            :ui="{ base: 'uppercase' }"
             @keyup.enter="fetchData"
           />
-        </div>
-        <button @click="fetchData" class="px-4 py-2 bg-primary text-primary-foreground rounded">
-          Buscar
-        </button>
+        </UFormField>
+        <UButton
+          label="Buscar"
+          icon="i-lucide-search"
+          :loading="loading"
+          @click="fetchData"
+        />
       </div>
-    </div>
+    </ExamplesExampleToolbar>
 
-    <div v-if="loading" class="flex justify-center items-center p-8">
-      <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
-    </div>
-
-    <div v-else-if="error" class="bg-red-100 dark:bg-red-900 p-4 rounded space-y-2">
-      <p class="text-red-700 dark:text-red-300">{{ error }}</p>
-      <button @click="fetchData" class="px-4 py-2 bg-primary text-primary-foreground rounded">Reintentar</button>
-    </div>
+    <ExamplesExampleLoading v-if="loading" />
+    <ExamplesExampleError v-else-if="error" :message="error" @retry="fetchData" />
 
     <div v-else-if="data.length > 0" class="space-y-6">
-      <div v-if="chartData" class="space-y-2">
-        <div class="flex justify-end gap-2">
-          <button
+      <UCard v-if="chartData" variant="outline">
+        <div class="mb-4 flex justify-end gap-2">
+          <UButton
             v-for="range in [{ key: '1year', label: '1 año' }, { key: '5years', label: '5 años' }, { key: 'all', label: 'Todo' }]"
             :key="range.key"
+            :label="range.label"
+            size="sm"
+            :color="timeRange === range.key ? 'primary' : 'neutral'"
+            :variant="timeRange === range.key ? 'solid' : 'soft'"
             @click="timeRange = range.key"
-            :class="['px-3 py-1 rounded text-sm', timeRange === range.key ? 'bg-primary text-primary-foreground' : 'bg-muted']"
-          >
-            {{ range.label }}
-          </button>
+          />
         </div>
         <div class="h-[400px]">
           <Line :data="chartData" :options="chartOptions" />
         </div>
-      </div>
+      </UCard>
 
       <div class="space-y-2">
-        <h3 class="text-lg font-semibold">Datos Históricos OHLCV — {{ ticker.toUpperCase() }}</h3>
-        <div class="text-sm text-muted-foreground">{{ filteredData.length }} registros</div>
-        <div class="max-h-96 overflow-y-auto">
+        <div class="flex items-center justify-between">
+          <h3 class="!m-0 text-base font-semibold">
+            Datos Históricos OHLCV — {{ ticker.toUpperCase() }}
+          </h3>
+          <UBadge color="neutral" variant="subtle">
+            {{ filteredData.length }} registros
+          </UBadge>
+        </div>
+
+        <div class="max-h-96 overflow-y-auto rounded-lg border border-default">
           <table>
             <thead>
               <tr>
@@ -160,8 +167,13 @@ onMounted(fetchData)
                 <td>{{ fmt(item.l) }}</td>
                 <td class="font-semibold">{{ fmt(item.c) }}</td>
                 <td>{{ fmt(item.v) }}</td>
-                <td :class="item.dr > 0 ? 'text-green-600 dark:text-green-400' : item.dr < 0 ? 'text-red-600 dark:text-red-400' : ''">
-                  {{ fmtPct(item.dr) }}
+                <td>
+                  <UBadge
+                    :color="item.dr > 0 ? 'success' : item.dr < 0 ? 'error' : 'neutral'"
+                    variant="subtle"
+                  >
+                    {{ fmtPct(item.dr) }}
+                  </UBadge>
                 </td>
                 <td>{{ fmtPct(item.sa) }}</td>
               </tr>
@@ -171,8 +183,6 @@ onMounted(fetchData)
       </div>
     </div>
 
-    <div v-else class="text-center py-8 text-muted-foreground">
-      Ingresá un ticker y hacé click en Buscar
-    </div>
+    <ExamplesExampleEmpty v-else message="Ingresá un ticker y hacé click en Buscar" />
   </div>
 </template>

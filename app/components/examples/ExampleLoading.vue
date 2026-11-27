@@ -7,8 +7,14 @@ withDefaults(defineProps<{
 </script>
 
 <template>
-  <div class="flex flex-col items-center justify-center gap-3 py-10 text-sm text-[var(--vp-c-text-2,#67676c)]">
-    <div class="h-8 w-8 animate-spin rounded-full border-2 border-[var(--vp-c-divider,#e2e2e3)] border-t-[var(--vp-c-brand-1,#3451b2)]" />
-    <span>{{ label }}</span>
-  </div>
+  <UCard variant="subtle" class="my-4">
+    <div class="flex flex-col gap-3 py-2">
+      <div class="flex items-center gap-3 text-sm text-muted">
+        <UIcon name="i-lucide-loader-circle" class="size-4 animate-spin text-primary" />
+        <span>{{ label }}</span>
+      </div>
+      <USkeleton class="h-4 w-3/4" />
+      <USkeleton class="h-4 w-1/2" />
+    </div>
+  </UCard>
 </template>

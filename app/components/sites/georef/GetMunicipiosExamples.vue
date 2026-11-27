@@ -130,20 +130,25 @@ const chartData = computed(() => ({
 </script>
 
 <template>
-  <div class="relative">
-    <div class="sticky bg-white/70 dark:bg-gray-900/70 backdrop-blur-sm p-2 top-[var(--vp-nav-height)] z-10 rounded-b">
-      <label>
-        Provincia:
-        <select v-model="selectedProvincia" class="w-full max-w-64 p-2 bg-muted dark:bg-muted">
-          <option v-for="prov in provincias" :key="prov.id" :value="prov.nombre">
-            {{ prov.nombre }}
-          </option>
-        </select>
-      </label>
-    </div>
+  <div class="relative space-y-6">
+    <ExamplesExampleToolbar>
+      <UFormField label="Provincia" class="max-w-xs">
+        <USelect
+          v-model="selectedProvincia"
+          :items="provincias.map(p => p.nombre)"
+          class="w-full"
+        />
+      </UFormField>
+    </ExamplesExampleToolbar>
 
-    <h3>Distribución geográfica de Municipios de {{ selectedProvincia }}</h3>
-    <Scatter :data="chartData" :options="chartOptionsRef" :plugins="[ChartDataLabels, zoomPlugin]" :width="500" :height="400"/>
+    <UCard variant="outline">
+      <template #header>
+        <h3 class="!m-0 text-base font-semibold">
+          Distribución geográfica de Municipios de {{ selectedProvincia }}
+        </h3>
+      </template>
+      <Scatter :data="chartData" :options="chartOptionsRef" :plugins="[ChartDataLabels, zoomPlugin]" :width="500" :height="400"/>
+    </UCard>
 
     <h3>Municipios de {{ selectedProvincia }}</h3>
     <table>

@@ -5,8 +5,8 @@ const ticker = ref('AAPL')
 const data = ref([])
 const loading = ref(false)
 const error = ref(null)
-const filterType = ref('')
-const filterExpiry = ref('')
+const filterType = ref('__all__')
+const filterExpiry = ref('__all__')
 
 async function fetchData() {
   if (!ticker.value) return
@@ -17,78 +17,90 @@ async function fetchData() {
     const response = await fetch(`https://data912.com/eod/option_chain/${ticker.value}`)
     if (!response.ok) throw new Error(`HTTP ${response.status}`)
     data.value = await response.json()
-  } catch (err) {
-    error.value = `Error al cargar datos: ${err.message}`
-  } finally {
+  }
+  catch (err) {
+    error.value = err.message
+  }
+  finally {
     loading.value = false
   }
 }
 
-const expirations = computed(() => [...new Set(data.value.map(i => i.opex))].sort())
+const typeItems = [
+  { label: 'Todos', value: '__all__' },
+  { label: 'Call', value: 'call' },
+  { label: 'Put', value: 'put' },
+]
+
+const expirationItems = computed(() => [
+  { label: 'Todos', value: '__all__' },
+  ...[...new Set(data.value.map(i => i.opex))].sort().map(exp => ({ label: exp, value: exp })),
+])
 
 const filteredData = computed(() => {
   let result = data.value
-  if (filterType.value) result = result.filter(i => i.type === filterType.value)
-  if (filterExpiry.value) result = result.filter(i => i.opex === filterExpiry.value)
+  if (filterType.value !== '__all__') result = result.filter(i => i.type === filterType.value)
+  if (filterExpiry.value !== '__all__') result = result.filter(i => i.opex === filterExpiry.value)
   return result
 })
 
-const fmt = (n) => n != null ? new Intl.NumberFormat('es-AR', { maximumFractionDigits: 4 }).format(n) : '-'
-const fmtPct = (n) => n != null ? `${(n * 100).toFixed(1)}%` : '-'
+const fmt = n => n != null ? new Intl.NumberFormat('es-AR', { maximumFractionDigits: 4 }).format(n) : '-'
+const fmtPct = n => n != null ? `${(n * 100).toFixed(1)}%` : '-'
 
 onMounted(fetchData)
 </script>
 
 <template>
-  <div class="relative">
-    <div class="sticky top-[var(--vp-nav-height)] bg-muted/80 backdrop-blur-sm p-2 rounded-b z-10 mb-4">
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
-        <div>
-          <label class="block mb-2 font-medium text-sm">Ticker (USA)</label>
-          <input
+  <div class="relative space-y-6">
+    <ExamplesExampleToolbar>
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-4 sm:items-end">
+        <UFormField label="Ticker (USA)">
+          <UInput
             v-model="ticker"
-            type="text"
             placeholder="Ej: AAPL"
-            class="w-full px-4 py-2 bg-muted rounded focus:outline-none focus:ring-2 focus:ring-primary uppercase"
+            class="w-full"
+            :ui="{ base: 'uppercase' }"
             @keyup.enter="fetchData"
           />
-        </div>
-        <div>
-          <label class="block mb-2 font-medium text-sm">Tipo</label>
-          <select v-model="filterType" class="w-full px-4 py-2 bg-muted rounded focus:outline-none focus:ring-2 focus:ring-primary">
-            <option value="">Todos</option>
-            <option value="call">Call</option>
-            <option value="put">Put</option>
-          </select>
-        </div>
-        <div>
-          <label class="block mb-2 font-medium text-sm">Vencimiento</label>
-          <select v-model="filterExpiry" class="w-full px-4 py-2 bg-muted rounded focus:outline-none focus:ring-2 focus:ring-primary">
-            <option value="">Todos</option>
-            <option v-for="exp in expirations" :key="exp" :value="exp">{{ exp }}</option>
-          </select>
-        </div>
+        </UFormField>
+
+        <UFormField label="Tipo">
+          <USelect
+            v-model="filterType"
+            :items="typeItems"
+            value-key="value"
+            class="w-full"
+          />
+        </UFormField>
+
+        <UFormField label="Vencimiento">
+          <USelect
+            v-model="filterExpiry"
+            :items="expirationItems"
+            value-key="value"
+            class="w-full"
+          />
+        </UFormField>
+
+        <UButton
+          label="Buscar"
+          icon="i-lucide-search"
+          :loading="loading"
+          block
+          @click="fetchData"
+        />
       </div>
-      <button @click="fetchData" class="mt-2 w-full px-4 py-2 bg-primary text-primary-foreground rounded sm:hidden">
-        Buscar
-      </button>
-      <button @click="fetchData" class="hidden sm:inline-block mt-2 px-4 py-2 bg-primary text-primary-foreground rounded">
-        Buscar
-      </button>
-    </div>
+    </ExamplesExampleToolbar>
 
-    <div v-if="loading" class="flex justify-center items-center p-8">
-      <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
-    </div>
+    <ExamplesExampleLoading v-if="loading" />
+    <ExamplesExampleError v-else-if="error" :message="error" @retry="fetchData" />
 
-    <div v-else-if="error" class="bg-red-100 dark:bg-red-900 p-4 rounded space-y-2">
-      <p class="text-red-700 dark:text-red-300">{{ error }}</p>
-      <button @click="fetchData" class="px-4 py-2 bg-primary text-primary-foreground rounded">Reintentar</button>
-    </div>
+    <div v-else-if="data.length > 0" class="space-y-2">
+      <UBadge color="neutral" variant="subtle">
+        {{ filteredData.length }} contratos
+      </UBadge>
 
-    <div v-else-if="data.length > 0">
-      <div class="text-sm text-muted-foreground mb-2">{{ filteredData.length }} contratos</div>
-      <div class="max-h-[600px] overflow-y-auto">
+      <div class="max-h-[600px] overflow-auto rounded-lg border border-default">
         <table>
           <thead>
             <tr>
@@ -112,8 +124,10 @@ onMounted(fetchData)
           <tbody>
             <tr v-for="(item, i) in filteredData" :key="i">
               <td>{{ item.opex }}</td>
-              <td :class="item.type === 'call' ? 'text-green-600 dark:text-green-400 font-semibold' : 'text-red-600 dark:text-red-400 font-semibold'">
-                {{ item.type }}
+              <td>
+                <UBadge :color="item.type === 'call' ? 'success' : 'error'" variant="subtle">
+                  {{ item.type }}
+                </UBadge>
               </td>
               <td class="font-semibold">{{ fmt(item.k) }}</td>
               <td>{{ fmt(item.c) }}</td>
@@ -134,8 +148,6 @@ onMounted(fetchData)
       </div>
     </div>
 
-    <div v-else class="text-center py-8 text-muted-foreground">
-      Ingresá un ticker y hacé click en Buscar
-    </div>
+    <ExamplesExampleEmpty v-else message="Ingresá un ticker y hacé click en Buscar" />
   </div>
 </template>

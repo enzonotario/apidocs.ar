@@ -146,36 +146,41 @@ watch(selectedLocalidadCensal, async (loc) => {
 </script>
 
 <template>
-  <div class="relative">
-    <div class="sticky bg-white/70 dark:bg-gray-900/70 backdrop-blur-sm p-2 top-[var(--vp-nav-height)] z-10 rounded-b grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
-      <label class="flex flex-row items-center gap-2">
-        Provincia:
-        <select v-model="selectedProvincia" class="w-full p-2 bg-muted dark:bg-muted">
-          <option v-for="prov in provincias" :key="prov.id" :value="prov.nombre">
-            {{ prov.nombre }}
-          </option>
-        </select>
-      </label>
-      <label v-if="municipios?.length" class="flex flex-row items-center gap-2">
-        Municipio:
-        <select v-model="selectedMunicipio" class="w-full p-2 bg-muted dark:bg-muted">
-          <option v-for="mun in municipios" :key="mun.id" :value="mun.nombre">
-            {{ mun.nombre }}
-          </option>
-        </select>
-      </label>
-      <label v-if="localidadesCensales?.length" class="flex flex-row items-center gap-2">
-        Localidad Censal:
-        <select v-model="selectedLocalidadCensal" class="w-full p-2 bg-muted dark:bg-muted">
-          <option v-for="loc in localidadesCensales" :key="loc.id" :value="loc.nombre">
-            {{ loc.nombre }}
-          </option>
-        </select>
-      </label>
-    </div>
+  <div class="relative space-y-6">
+    <ExamplesExampleToolbar>
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
+        <UFormField label="Provincia">
+          <USelect
+            v-model="selectedProvincia"
+            :items="provincias.map(p => p.nombre)"
+            class="w-full"
+          />
+        </UFormField>
+        <UFormField v-if="municipios?.length" label="Municipio">
+          <USelect
+            v-model="selectedMunicipio"
+            :items="municipios.map(m => m.nombre)"
+            class="w-full"
+          />
+        </UFormField>
+        <UFormField v-if="localidadesCensales?.length" label="Localidad Censal">
+          <USelect
+            v-model="selectedLocalidadCensal"
+            :items="localidadesCensales.map(l => l.nombre)"
+            class="w-full"
+          />
+        </UFormField>
+      </div>
+    </ExamplesExampleToolbar>
 
-    <h3 class="mt-6">Distribución geográfica de Localidades de {{ selectedLocalidadCensal }}, {{ selectedMunicipio }}, {{ selectedProvincia }}</h3>
-    <Scatter :data="chartDataLocalidades" :options="chartOptionsLocalidades" :plugins="[ChartDataLabels, zoomPlugin]" :width="500" :height="400"/>
+    <UCard variant="outline">
+      <template #header>
+        <h3 class="!m-0 text-base font-semibold">
+          Distribución geográfica de Localidades de {{ selectedLocalidadCensal }}, {{ selectedMunicipio }}, {{ selectedProvincia }}
+        </h3>
+      </template>
+      <Scatter :data="chartDataLocalidades" :options="chartOptionsLocalidades" :plugins="[ChartDataLabels, zoomPlugin]" :width="500" :height="400"/>
+    </UCard>
 
     <h3>Localidades de {{ selectedLocalidadCensal }}, {{ selectedMunicipio }}, {{ selectedProvincia }}</h3>
     <table v-if="localidades.length">
