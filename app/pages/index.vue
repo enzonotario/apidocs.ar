@@ -48,7 +48,15 @@ useHead({
       v-if="currentSite.mode === 'single-page'"
       :spec="spec"
       :group-by-tags="currentSite.oaspec?.groupByTags ?? true"
-    />
+    >
+      <template #footer="footer">
+        <ExamplesSiteOperationExamples
+          v-if="footer?.operationId"
+          :subdomain="currentSite.subdomain"
+          :operation-id="footer.operationId"
+        />
+      </template>
+    </OASpec>
     <OAIntroduction
       v-else
       :spec="spec"

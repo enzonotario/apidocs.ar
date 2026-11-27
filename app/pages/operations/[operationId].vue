@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { getOperationCodeSample, getOperationExample, getOperationPlayground } from '~/sites/extensions'
+
 const { currentSite } = useTenant()
 const { data: spec } = await useSiteSpec()
 const route = useRoute()
@@ -9,6 +11,11 @@ if (!currentSite.value || currentSite.value.mode !== 'multi-page') {
 }
 
 const operationId = computed(() => String(route.params.operationId || ''))
+const subdomain = computed(() => currentSite.value?.subdomain ?? '')
+
+const hasCustomPlayground = computed(() => Boolean(getOperationPlayground(subdomain.value, operationId.value)))
+const hasCustomExamples = computed(() => Boolean(getOperationExample(subdomain.value, operationId.value)))
+const customCodeSample = computed(() => getOperationCodeSample(subdomain.value, operationId.value))
 
 const operationMeta = computed(() => {
   const paths = spec.value?.paths ?? {}
@@ -53,6 +60,26 @@ useHead({
       :key="operationId"
       :spec="spec"
       :operation-id="operationId"
-    />
+    >
+      <template v-if="hasCustomPlayground" #playground>
+        <h2>Playground</h2>
+        <ExamplesSiteOperationPlayground
+          :subdomain="subdomain"
+          :operation-id="operationId"
+        />
+      </template>
+
+      <template v-if="customCodeSample" #code-samples>
+        <h2>Ejemplos</h2>
+        <pre class="rounded-md bg-[var(--vp-c-bg-soft,#f6f6f7)] p-3 text-sm overflow-x-auto"><code>{{ customCodeSample }}</code></pre>
+      </template>
+
+      <template v-if="hasCustomExamples" #footer>
+        <ExamplesSiteOperationExamples
+          :subdomain="subdomain"
+          :operation-id="operationId"
+        />
+      </template>
+    </OAOperation>
   </div>
 </template>

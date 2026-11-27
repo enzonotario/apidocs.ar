@@ -4,6 +4,7 @@
 
 :root {
   --apidocs-nav-height: 64px;
+  --vp-nav-height: var(--apidocs-nav-height);
   --apidocs-sidebar-width: 280px;
 }
 
@@ -104,4 +105,41 @@ body {
   text-overflow: ellipsis;
   white-space: nowrap;
   min-width: 0;
+}
+
+/* Unified styling for migrated interactive OperationExamples & Playgrounds */
+.apidocs-example-root input,
+.apidocs-example-root select {
+  background-color: var(--vp-c-bg-soft, #f6f6f7);
+  color: var(--vp-c-text-1, #3c3c43);
+  border: 1px solid var(--vp-c-divider, #e2e2e3);
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  transition: border-color 0.15s ease;
+}
+
+.apidocs-example-root input:focus,
+.apidocs-example-root select:focus {
+  outline: none;
+  border-color: var(--vp-c-brand-1, #3451b2);
+}
+
+.apidocs-example-root button {
+  cursor: pointer;
+  border-radius: 0.375rem;
+  transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+
+.apidocs-example-root button:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.apidocs-example-root table {
+  width: 100%;
+  display: table;
+  border-collapse: collapse;
+}
+
+.apidocs-example-root canvas {
+  max-width: 100%;
 }
