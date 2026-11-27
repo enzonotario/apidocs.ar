@@ -9,6 +9,29 @@ const rawDir = join(rootDir, 'assets')
 const transformersDir = join(rootDir, 'src', 'transformers')
 const outDir = join(rootDir, 'server', 'assets', 'specs')
 
+function sanitizePathOperationIds(spec: Record<string, any>) {
+  for (const [path, methods] of Object.entries(spec.paths ?? {})) {
+    if (!path.includes('.')) {
+      continue
+    }
+    for (const [method, operation] of Object.entries(methods as Record<string, any>)) {
+      if (method.startsWith('x-') || !operation || typeof operation !== 'object') {
+        continue
+      }
+      if (!operation.operationId) {
+        // Avoid dots and braces in auto-generated operationIds so v-openapi's
+        // querySelector(`#${id}`) never throws SyntaxError on paths like /v1.0/...
+        const cleanPath = path
+          .replace(/^\/+|\/+$/g, '')
+          .replace(/[{}]/g, '')
+          .replace(/[^a-zA-Z0-9_-]+/g, '-')
+        operation.operationId = `${method}-${cleanPath}`
+      }
+    }
+  }
+  return spec
+}
+
 async function buildSpecs() {
   await fs.ensureDir(outDir)
 
@@ -27,6 +50,8 @@ async function buildSpecs() {
         spec = await mod.transform(spec)
       }
     }
+
+    spec = sanitizePathOperationIds(spec)
 
     const outPath = join(outDir, site.specFile)
     await fs.writeJson(outPath, spec, { spaces: 2 })

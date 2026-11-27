@@ -9,7 +9,7 @@
     "build": "pnpm specs:build && nuxt build",
     "preview": "node .output/server/index.mjs",
     "postinstall": "nuxt prepare",
-    "specs:build": "jiti specs/build.ts",
+    "specs:build": "JITI_FS_CACHE=0 jiti specs/build.ts",
     "test": "vitest",
     "test:run": "vitest --run",
     "site:dev": "node ./src/site-dev.js",

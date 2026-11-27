@@ -3,9 +3,11 @@ import type { SiteConfig } from '~~/shared/types/site'
 const specCache = new Map<string, Record<string, any>>()
 
 export async function getSiteSpec(site: SiteConfig): Promise<Record<string, any>> {
-  const cached = specCache.get(site.subdomain)
-  if (cached) {
-    return cached
+  if (!import.meta.dev) {
+    const cached = specCache.get(site.subdomain)
+    if (cached) {
+      return cached
+    }
   }
 
   const storage = useStorage('assets:server')
@@ -19,6 +21,8 @@ export async function getSiteSpec(site: SiteConfig): Promise<Record<string, any>
   }
 
   const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw
-  specCache.set(site.subdomain, parsed)
+  if (!import.meta.dev) {
+    specCache.set(site.subdomain, parsed)
+  }
   return parsed
 }
