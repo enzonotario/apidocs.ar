@@ -42,16 +42,6 @@ body {
   display: flex;
 }
 
-.apidocs-sm-inline {
-  display: none;
-}
-
-@media (min-width: 640px) {
-  .apidocs-sm-inline {
-    display: inline;
-  }
-}
-
 @media (min-width: 1024px) {
   .apidocs-sidebar-desktop {
     display: block;

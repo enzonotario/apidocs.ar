@@ -52,14 +52,6 @@ const homeLink = computed(() => {
             apidocs.ar
           </a>
           <a
-            href="/openapi.json"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="apidocs-sm-inline text-[var(--vp-c-text-2,#67676c)] transition-colors hover:text-[var(--vp-c-text-1,#3c3c43)]"
-          >
-            OpenAPI
-          </a>
-          <a
             href="https://github.com/enzonotario/apidocs.ar"
             target="_blank"
             rel="noopener noreferrer"
