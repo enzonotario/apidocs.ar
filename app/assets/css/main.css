@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --apidocs-nav-height: 64px;
+  --apidocs-sidebar-width: 280px;
+}
+
+html,
+body {
+  background-color: var(--vp-c-bg, #ffffff);
+  color: var(--vp-c-text-1, #3c3c43);
+  font-family: var(--vp-font-family-base, ui-sans-serif, system-ui, -apple-system, sans-serif);
+  -webkit-font-smoothing: antialiased;
+}
+
+.apidocs-glow {
+  background: radial-gradient(
+    100% 50% at 50% 0%,
+    rgba(0, 163, 255, 0.13) 0%,
+    rgba(0, 163, 255, 0) 50%,
+    rgba(0, 163, 255, 0) 100%
+  );
+}
+
+/*
+ * Unlayered responsive shell helpers so they are never overridden
+ * by unlayered utility classes inside v-openapi/style.css.
+ */
+.apidocs-sidebar-desktop {
+  display: none;
+}
+
+.apidocs-mobile-only {
+  display: inline-flex;
+}
+
+.apidocs-mobile-drawer {
+  display: flex;
+}
+
+.apidocs-sm-inline {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .apidocs-sm-inline {
+    display: inline;
+  }
+}
+
+@media (min-width: 1024px) {
+  .apidocs-sidebar-desktop {
+    display: block;
+  }
+
+  .apidocs-mobile-only,
+  .apidocs-mobile-drawer {
+    display: none;
+  }
+}
+
+/* Portal grid */
+.apidocs-sites-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+@media (min-width: 640px) {
+  .apidocs-sites-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 768px) {
+  .apidocs-sites-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Sidebar item styling & overflow handling for long endpoint paths */
+.apidocs-sidebar-link {
+  display: block;
+  overflow: hidden;
+}
+
+.apidocs-sidebar-link .OASidebarItem {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.apidocs-sidebar-link .OASidebarItem > :first-child {
+  flex-shrink: 0;
+}
+
+.apidocs-sidebar-link .OASidebarItem > :last-child,
+.apidocs-sidebar-link .OASidebarItem-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}

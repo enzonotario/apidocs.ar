@@ -1,0 +1,53 @@
+<template>
+  <div class="relative flex min-h-screen flex-col">
+    <div class="apidocs-glow pointer-events-none fixed inset-0 z-[-1]" />
+
+    <header class="sticky top-0 z-30 h-[var(--apidocs-nav-height)] border-b border-[var(--vp-c-divider,#e2e2e3)] bg-[var(--vp-c-bg,#ffffff)]/85 backdrop-blur">
+      <div class="mx-auto flex h-full max-w-6xl items-center justify-between px-4 sm:px-6">
+        <NuxtLink to="/" class="text-base font-bold tracking-tight text-[var(--vp-c-text-1,#3c3c43)] no-underline">
+          apidocs.ar
+        </NuxtLink>
+
+        <nav class="flex items-center gap-5 text-sm">
+          <NuxtLink
+            to="/"
+            class="text-[var(--vp-c-text-2,#67676c)] transition-colors hover:text-[var(--vp-c-text-1,#3c3c43)]"
+          >
+            Inicio
+          </NuxtLink>
+          <NuxtLink
+            to="/proponer-api"
+            class="text-[var(--vp-c-text-2,#67676c)] transition-colors hover:text-[var(--vp-c-text-1,#3c3c43)]"
+          >
+            Proponer API
+          </NuxtLink>
+          <a
+            href="https://github.com/enzonotario/apidocs.ar"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-[var(--vp-c-text-2,#67676c)] transition-colors hover:text-[var(--vp-c-text-1,#3c3c43)]"
+          >
+            GitHub
+          </a>
+          <ThemeToggle />
+        </nav>
+      </div>
+    </header>
+
+    <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
+      <slot />
+    </main>
+
+    <footer class="border-t border-[var(--vp-c-divider,#e2e2e3)] py-6 text-center text-sm text-[var(--vp-c-text-2,#67676c)]">
+      Liberado bajo la
+      <a
+        href="https://github.com/enzonotario/apidocs.ar/blob/main/LICENSE"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="underline hover:text-[var(--vp-c-text-1,#3c3c43)]"
+      >
+        Licencia MIT
+      </a>.
+    </footer>
+  </div>
+</template>
