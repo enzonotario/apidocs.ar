@@ -10,6 +10,7 @@ lerna-debug.log*
 node_modules
 .nuxt
 .output
+dist-static
 server/assets/specs
 dist
 dist-ssr

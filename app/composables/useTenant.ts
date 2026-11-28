@@ -25,6 +25,9 @@ export function useTenant() {
       if (hostname === 'lvh.me' || hostname.endsWith('.lvh.me')) {
         return `${protocol}//${subdomain}.lvh.me${portSuffix}`
       }
+      if (hostname === 'staging.apidocs.ar' || hostname.endsWith('.staging.apidocs.ar')) {
+        return `${protocol}//${subdomain}.staging.apidocs.ar${portSuffix}`
+      }
     }
     return `https://${subdomain}.${config.public.rootDomain}`
   }
@@ -42,6 +45,9 @@ export function useTenant() {
       }
       if (hostname === 'lvh.me' || hostname.endsWith('.lvh.me')) {
         return `${protocol}//lvh.me${portSuffix}`
+      }
+      if (hostname === 'staging.apidocs.ar' || hostname.endsWith('.staging.apidocs.ar')) {
+        return `${protocol}//staging.apidocs.ar${portSuffix}`
       }
     }
     return `https://${config.public.rootDomain}`

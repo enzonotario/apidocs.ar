@@ -39,9 +39,13 @@ export default defineEventHandler((event) => {
   const rawHost = getRequestHost(event, { xForwardedHost: trustProxyHost })
   const host = rawHost.split(':')[0].toLowerCase()
 
+  const stagingDomain = `staging.${rootDomain}`
+
   if (
     host === rootDomain
     || host === `www.${rootDomain}`
+    || host === stagingDomain
+    || host === `www.${stagingDomain}`
     || host === 'localhost'
     || host === 'lvh.me'
     || host === '127.0.0.1'
@@ -54,9 +58,11 @@ export default defineEventHandler((event) => {
     ? '.localhost'
     : host.endsWith('.lvh.me')
       ? '.lvh.me'
-      : host.endsWith(`.${rootDomain}`)
-        ? `.${rootDomain}`
-        : null
+      : host.endsWith(`.${stagingDomain}`)
+        ? `.${stagingDomain}`
+        : host.endsWith(`.${rootDomain}`)
+          ? `.${rootDomain}`
+          : null
 
   if (!suffix) {
     throw createError({ statusCode: 404, statusMessage: `Unknown host: ${host}` })

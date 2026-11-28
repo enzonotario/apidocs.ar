@@ -1,6 +1,8 @@
 node_modules
 .nuxt
 .output
+dist-static
+server/assets/specs
 .git
 .idea
 docs/

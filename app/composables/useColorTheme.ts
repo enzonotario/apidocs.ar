@@ -7,6 +7,10 @@ export function resolveThemeCookieDomain(hostname: string, rootDomain: string): 
   const host = hostname.split(':')[0].toLowerCase()
   const root = rootDomain.toLowerCase()
 
+  if (host === `staging.${root}` || host.endsWith(`.staging.${root}`)) {
+    return `.staging.${root}`
+  }
+
   if (host === root || host.endsWith(`.${root}`)) {
     return `.${root}`
   }

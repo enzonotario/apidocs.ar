@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "pnpm specs:build && nuxt dev",
     "build": "pnpm specs:build && nuxt build",
+    "generate": "pnpm build && JITI_FS_CACHE=0 jiti scripts/generate-static.ts",
     "preview": "node .output/server/index.mjs",
     "postinstall": "nuxt prepare",
     "specs:build": "JITI_FS_CACHE=0 jiti specs/build.ts",
@@ -25,6 +26,7 @@
     "fs-extra": "^11.3.1",
     "inquirer": "^13.1.0",
     "inquirer-search-list": "^1.2.6",
+    "jiti": "^2.7.0",
     "shelljs": "^0.10.0",
     "typescript": "~5.9.2",
     "vite": "^8.4.0",

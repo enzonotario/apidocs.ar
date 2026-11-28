@@ -78,6 +78,9 @@ importers:
       inquirer-search-list:
         specifier: ^1.2.6
         version: 1.2.6
+      jiti:
+        specifier: ^2.7.0
+        version: 2.7.0
       shelljs:
         specifier: ^0.10.0
         version: 0.10.0
