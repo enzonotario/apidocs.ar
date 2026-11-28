@@ -7,7 +7,7 @@ export const sites: SiteConfig[] = [
     subdomain: 'deudores.bcra',
     specFile: 'deudores.bcra.openapi.json',
     tags: ['BCRA'],
-    mode: 'single-page',
+    mode: 'multi-page',
   },
   {
     name: 'Cheques BCRA',
@@ -15,7 +15,7 @@ export const sites: SiteConfig[] = [
     subdomain: 'cheques.bcra',
     specFile: 'cheques.bcra.openapi.json',
     tags: ['BCRA'],
-    mode: 'single-page',
+    mode: 'multi-page',
   },
   {
     name: 'Principales Variables BCRA',
@@ -39,7 +39,7 @@ export const sites: SiteConfig[] = [
     subdomain: 'regimen-transparencia.bcra',
     specFile: 'regimen-transparencia.bcra.openapi.json',
     tags: ['BCRA'],
-    mode: 'single-page',
+    mode: 'multi-page',
   },
   {
     name: 'SOFSE Trenes',
@@ -47,7 +47,7 @@ export const sites: SiteConfig[] = [
     subdomain: 'trenes.sofse',
     specFile: 'trenes.sofse.openapi.json',
     tags: ['Transporte'],
-    mode: 'single-page',
+    mode: 'multi-page',
   },
   {
     name: 'Georef',
@@ -72,10 +72,7 @@ export const sites: SiteConfig[] = [
     subdomain: 'resultados-electorales.argentina',
     specFile: 'resultados-electorales.argentina.openapi.json',
     tags: ['Argentina'],
-    mode: 'single-page',
-    oaspec: {
-      groupByTags: false,
-    },
+    mode: 'multi-page',
   },
   {
     name: 'Presupuesto Abierto',
