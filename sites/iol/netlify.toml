@@ -1,4 +1,0 @@
-[build]
-base = "/sites/iol"
-publish = ".vitepress/dist"
-command = "npx vitepress build"

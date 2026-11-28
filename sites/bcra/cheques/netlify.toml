@@ -1,4 +1,0 @@
-[build]
-base = "/sites/bcra/cheques"
-publish = ".vitepress/dist"
-command = "npx vitepress build"

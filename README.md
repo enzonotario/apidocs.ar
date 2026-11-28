@@ -8,7 +8,7 @@ Puedes ver el listado de APIs disponibles en [apidocs.ar](https://apidocs.ar).
 
 ## Proponer nueva API
 
-Visita la sección [Proponer nuevas APIs](https://apidocs.ar/proponer-api.html).
+Visita la sección [Proponer nuevas APIs](https://apidocs.ar/proponer-api).
 
 ## Licencia
 

@@ -1,4 +1,0 @@
-[build]
-base = "{{baseDir}}"
-publish = ".vitepress/dist"
-command = "npx vitepress build"

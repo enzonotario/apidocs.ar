@@ -3,18 +3,13 @@
   "type": "module",
   "version": "0.0.0",
   "private": true,
-  "workspaces": [],
   "scripts": {
     "dev": "pnpm specs:build && nuxt dev",
     "build": "pnpm specs:build && nuxt build",
     "generate": "pnpm build && JITI_FS_CACHE=0 jiti scripts/generate-static.ts",
     "preview": "node .output/server/index.mjs",
     "postinstall": "nuxt prepare",
-    "specs:build": "JITI_FS_CACHE=0 jiti specs/build.ts",
-    "test": "vitest",
-    "test:run": "vitest --run",
-    "site:dev": "node ./src/site-dev.js",
-    "site:transform": "node ./src/site-transform.js"
+    "specs:build": "JITI_FS_CACHE=0 jiti specs/build.ts"
   },
   "devDependencies": {
     "@antfu/eslint-config": "^5.2.1",
@@ -24,17 +19,12 @@
     "axios": "^1.11.0",
     "eslint": "^9.34.0",
     "fs-extra": "^11.3.1",
-    "inquirer": "^13.1.0",
-    "inquirer-search-list": "^1.2.6",
     "jiti": "^2.7.0",
-    "shelljs": "^0.10.0",
     "typescript": "~5.9.2",
-    "vite": "^8.4.0",
-    "vitest": "^3.2.4"
+    "vite": "^8.4.0"
   },
   "packageManager": "pnpm@10.15.0",
   "dependencies": {
-    "@apidocs.ar/core": "0.0.4",
     "@nuxt/ui": "^4.13.1",
     "@tailwindcss/vite": "^4.3.5",
     "chart.js": "^4.6.2",

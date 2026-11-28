@@ -1,4 +1,0 @@
-[build]
-base = "/sites/argentina/presupuesto-abierto"
-publish = ".vitepress/dist"
-command = "npx vitepress build"

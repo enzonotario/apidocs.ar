@@ -17,7 +17,7 @@ export default defineNuxtConfig({
   ],
 
   build: {
-    transpile: ['v-openapi', 'vitepress-openapi'],
+    transpile: ['v-openapi'],
   },
 
   nitro: {

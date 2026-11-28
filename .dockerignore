@@ -5,8 +5,4 @@ dist-static
 server/assets/specs
 .git
 .idea
-docs/
-sites/
-packages/
-dist
 *.log

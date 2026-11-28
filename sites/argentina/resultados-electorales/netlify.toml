@@ -1,4 +1,0 @@
-[build]
-base = "/sites/argentina/resultados-electorales"
-publish = ".vitepress/dist"
-command = "npx vitepress build"

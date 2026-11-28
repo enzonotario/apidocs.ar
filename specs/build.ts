@@ -6,7 +6,7 @@ import { sites } from '../shared/sites/registry.ts'
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const rootDir = join(__dirname, '..')
 const rawDir = join(rootDir, 'assets')
-const transformersDir = join(rootDir, 'src', 'transformers')
+const transformersDir = join(rootDir, 'specs', 'transformers')
 const outDir = join(rootDir, 'server', 'assets', 'specs')
 
 function sanitizePathOperationIds(spec: Record<string, any>) {
