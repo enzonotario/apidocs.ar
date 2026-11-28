@@ -12,7 +12,7 @@ const items = ref<Record<string, any>[]>([])
 const idEmpresa = ref('1')
 const idGerencia = ref('11')
 const nombreEstacion = ref('')
-const idRamal = ref('')
+const idRamal = ref('9')
 
 const GERENCIA_PRESETS = [
   { label: 'Línea Roca (11)', value: '11' },
@@ -63,9 +63,9 @@ function selectStationPreset(name: string) {
   fetchData()
 }
 
-function clearStationFilters() {
+function resetToDefaultRamal() {
   nombreEstacion.value = ''
-  idRamal.value = ''
+  idRamal.value = '9'
   fetchData()
 }
 
@@ -296,14 +296,14 @@ onMounted(fetchData)
           {{ name }}
         </UButton>
         <UButton
-          v-if="nombreEstacion || idRamal"
+          v-if="nombreEstacion || idRamal !== '9'"
           size="xs"
           color="neutral"
           variant="ghost"
-          icon="i-lucide-x"
-          @click="clearStationFilters"
+          icon="i-lucide-rotate-ccw"
+          @click="resetToDefaultRamal"
         >
-          Ver todas
+          Ramal #9 (Mitre)
         </UButton>
       </div>
     </UCard>

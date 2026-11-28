@@ -10,6 +10,12 @@ export default defineNuxtConfig({
     fonts: false,
   },
 
+  icon: {
+    clientBundle: {
+      scan: true,
+    },
+  },
+
   css: [
     'v-openapi/standalone.css',
     'v-openapi/style.css',
