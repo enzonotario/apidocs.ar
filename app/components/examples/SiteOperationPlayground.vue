@@ -10,7 +10,7 @@ const entry = computed(() => getOperationPlayground(props.subdomain, props.opera
 </script>
 
 <template>
-  <div v-if="entry" class="apidocs-example-root">
+  <div v-if="entry" class="vp-raw apidocs-example-root">
     <ClientOnly>
       <Suspense>
         <component
