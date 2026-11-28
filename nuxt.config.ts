@@ -29,7 +29,7 @@ export default defineNuxtConfig({
     public: {
       rootDomain: 'apidocs.ar',
       allowQueryOverride: true,
-      gaId: '',
+      gaId: process.env.NODE_ENV === 'production' ? 'G-4RPLQ59LN8' : '',
     },
   },
 
