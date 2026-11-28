@@ -21,11 +21,236 @@ function asyncEntry(loader: () => Promise<any>, props?: Record<string, any>): Ex
 
 const Data912LiveMarket = defineAsyncComponent(() => import('~/components/sites/data912/LiveMarketExamples.vue'))
 const Data912Historical = defineAsyncComponent(() => import('~/components/sites/data912/HistoricalExamples.vue'))
+const DeudoresExplorer = defineAsyncComponent(() => import('~/components/sites/deudores/DeudoresExplorer.vue'))
+const TransparenciaProduct = defineAsyncComponent(() => import('~/components/sites/regimen-transparencia/TransparenciaProductExamples.vue'))
+const TrenesInfra = defineAsyncComponent(() => import('~/components/sites/trenes/TrenesInfraExamples.vue'))
+const CulturaCatalog = defineAsyncComponent(() => import('~/components/sites/cultura/CulturaCatalogExamples.vue'))
+const GeorefBulkPost = defineAsyncComponent(() => import('~/components/sites/georef/GeorefBulkPostExamples.vue'))
+const IolExplorer = defineAsyncComponent(() => import('~/components/sites/iol/IolOperationExplorer.vue'))
+
+const fmtArs = (v: any) => (v != null && v !== '' ? `$${Number(v).toLocaleString('es-AR')}` : '—')
+const fmtPct = (v: any) => (v != null && v !== '' ? `${Number(v).toLocaleString('es-AR', { maximumFractionDigits: 2 })}%` : '—')
 
 export const siteExtensions: Record<string, SiteExtensions> = {
+  'cheques.bcra': {
+    examples: {
+      'get-cheques-v1-0-entidades': asyncEntry(() => import('~/components/sites/cheques/EntidadesExamples.vue')),
+      'get-cheques-v1-0-denunciados-codigoEntidad-numeroCheque': asyncEntry(() => import('~/components/sites/cheques/ChequeDenunciadoExamples.vue')),
+    },
+  },
+
+  'deudores.bcra': {
+    examples: {
+      'get-centraldedeudores-v1-0-Deudas-Identificacion': { component: DeudoresExplorer, props: { mode: 'actual' } },
+      'get-centraldedeudores-v1-0-Deudas-Historicas-Identificacion': { component: DeudoresExplorer, props: { mode: 'historicas' } },
+      'get-centraldedeudores-v1-0-Deudas-ChequesRechazados-Identificacion': { component: DeudoresExplorer, props: { mode: 'cheques' } },
+    },
+  },
+
+  'regimen-transparencia.bcra': {
+    examples: {
+      'get-transparencia-v1-0-CajasAhorros': {
+        component: TransparenciaProduct,
+        props: {
+          endpoint: 'CajasAhorros',
+          title: 'Cajas de Ahorro informadas',
+          columns: [
+            { key: 'codigoEntidad', label: 'Código', badge: true },
+            { key: 'descripcionEntidad', label: 'Entidad financiera' },
+            { key: 'fechaInformacion', label: 'Fecha' },
+            { key: 'procesoSimplificadoDebidaDiligencia', label: 'Proceso simplificado', badge: true },
+          ],
+        },
+      },
+      'get-transparencia-v1-0-PaquetesProductos': {
+        component: TransparenciaProduct,
+        props: {
+          endpoint: 'PaquetesProductos',
+          title: 'Paquetes de Productos',
+          metricField: 'comisionMaximaMantenimiento',
+          metricLabel: 'Comisión máx. mantenimiento',
+          metricSuffix: ' ARS',
+          columns: [
+            { key: 'descripcionEntidad', label: 'Entidad' },
+            { key: 'nombreCorto', label: 'Paquete' },
+            { key: 'segmento', label: 'Segmento', badge: true },
+            { key: 'comisionMaximaMantenimiento', label: 'Comisión máx.', align: 'right', format: fmtArs },
+            { key: 'ingresoMinimoMensual', label: 'Ingreso mín.', align: 'right', format: fmtArs },
+          ],
+        },
+      },
+      'get-transparencia-v1-0-PlazosFijos': {
+        component: TransparenciaProduct,
+        props: {
+          endpoint: 'PlazosFijos',
+          title: 'Plazos Fijos por entidad',
+          metricField: 'tasaEfectivaAnualMinima',
+          metricLabel: 'TEA mínima',
+          metricSuffix: '%',
+          columns: [
+            { key: 'descripcionEntidad', label: 'Entidad' },
+            { key: 'denominacion', label: 'Moneda', badge: true },
+            { key: 'canalConstitucion', label: 'Canal' },
+            { key: 'plazoMinimoInvertirDias', label: 'Plazo mín. (días)', align: 'right' },
+            { key: 'montoMinimoInvertir', label: 'Monto mín.', align: 'right', format: fmtArs },
+            { key: 'tasaEfectivaAnualMinima', label: 'TEA mín.', align: 'right', badge: true, format: fmtPct },
+          ],
+        },
+      },
+      'get-transparencia-v1-0-Prestamos-Hipotecarios': {
+        component: TransparenciaProduct,
+        props: {
+          endpoint: 'Prestamos/Hipotecarios',
+          title: 'Préstamos Hipotecarios',
+          metricField: 'tasaEfectivaAnualMaxima',
+          metricLabel: 'TEA máxima',
+          metricSuffix: '%',
+          columns: [
+            { key: 'descripcionEntidad', label: 'Entidad' },
+            { key: 'nombreCorto', label: 'Producto' },
+            { key: 'tipoTasa', label: 'Tipo tasa', badge: true },
+            { key: 'tasaEfectivaAnualMaxima', label: 'TEA máx.', align: 'right', format: fmtPct },
+            { key: 'costoFinancieroEfectivoTotalMaximo', label: 'CFT máx.', align: 'right', format: fmtPct },
+            { key: 'montoMaximoOtorgable', label: 'Monto máx.', align: 'right', format: fmtArs },
+          ],
+        },
+      },
+      'get-transparencia-v1-0-Prestamos-Personales': {
+        component: TransparenciaProduct,
+        props: {
+          endpoint: 'Prestamos/Personales',
+          title: 'Préstamos Personales',
+          metricField: 'tasaEfectivaAnualMaxima',
+          metricLabel: 'TEA máxima',
+          metricSuffix: '%',
+          columns: [
+            { key: 'descripcionEntidad', label: 'Entidad' },
+            { key: 'nombreCorto', label: 'Producto' },
+            { key: 'tipoTasa', label: 'Tipo tasa', badge: true },
+            { key: 'tasaEfectivaAnualMaxima', label: 'TEA máx.', align: 'right', format: fmtPct },
+            { key: 'costoFinancieroEfectivoTotalMaximo', label: 'CFT máx.', align: 'right', format: fmtPct },
+            { key: 'montoMaximoOtorgable', label: 'Monto máx.', align: 'right', format: fmtArs },
+          ],
+        },
+      },
+      'get-transparencia-v1-0-Prestamos-Prendarios': {
+        component: TransparenciaProduct,
+        props: {
+          endpoint: 'Prestamos/Prendarios',
+          title: 'Préstamos Prendarios',
+          metricField: 'tasaEfectivaAnualMaxima',
+          metricLabel: 'TEA máxima',
+          metricSuffix: '%',
+          columns: [
+            { key: 'descripcionEntidad', label: 'Entidad' },
+            { key: 'nombreCorto', label: 'Producto' },
+            { key: 'tipoTasa', label: 'Tipo tasa', badge: true },
+            { key: 'tasaEfectivaAnualMaxima', label: 'TEA máx.', align: 'right', format: fmtPct },
+            { key: 'costoFinancieroEfectivoTotalMaximo', label: 'CFT máx.', align: 'right', format: fmtPct },
+            { key: 'montoMaximoOtorgable', label: 'Monto máx.', align: 'right', format: fmtArs },
+          ],
+        },
+      },
+      'get-transparencia-v1-0-TarjetasCredito': {
+        component: TransparenciaProduct,
+        props: {
+          endpoint: 'TarjetasCredito',
+          title: 'Tarjetas de Crédito',
+          metricField: 'comisionMaximaRenovacion',
+          metricLabel: 'Comisión máx. renovación',
+          metricSuffix: ' ARS',
+          columns: [
+            { key: 'descripcionEntidad', label: 'Entidad' },
+            { key: 'nombreCorto', label: 'Tarjeta' },
+            { key: 'segmento', label: 'Segmento', badge: true },
+            { key: 'comisionMaximaAdministracionMantenimiento', label: 'Mantenimiento', align: 'right', format: fmtArs },
+            { key: 'comisionMaximaRenovacion', label: 'Renovación', align: 'right', format: fmtArs },
+            { key: 'tasaEfectivaAnualMaximaFinanciacion', label: 'TEA financ.', align: 'right', format: fmtPct },
+          ],
+        },
+      },
+    },
+  },
+
+  'trenes.sofse': {
+    examples: {
+      'get-infraestructura-gerencias': { component: TrenesInfra, props: { resource: 'gerencias' } },
+      'get-infraestructura-ramales': { component: TrenesInfra, props: { resource: 'ramales' } },
+      'get-infraestructura-estaciones': { component: TrenesInfra, props: { resource: 'estaciones' } },
+      'get-arribos-estacion-{id}': asyncEntry(() => import('~/components/sites/trenes/ArribosExamples.vue')),
+    },
+  },
+
   'cultura.argentina': {
     examples: {
-      'get-organismos': asyncEntry(() => import('~/components/sites/cultura/GetOrganismosExamples.vue')),
+      'get-': {
+        component: CulturaCatalog,
+        props: { resource: 'root', title: 'Endpoints disponibles' },
+      },
+      'get-usuarios': {
+        component: CulturaCatalog,
+        props: { resource: 'usuarios', title: 'Usuarios' },
+      },
+      'get-organismos': {
+        component: CulturaCatalog,
+        props: {
+          resource: 'organismos',
+          title: 'Listado de Organismos',
+          groupByField: 'depende_de',
+          groupByLabel: 'Dependencia',
+          columns: [
+            { key: 'nombre', label: 'Nombre' },
+            { key: 'depende_de', label: 'Dependencia', badge: true },
+            { key: 'provincia', label: 'Provincia' },
+            { key: 'direccion', label: 'Dirección' },
+            { key: 'telefono', label: 'Teléfono' },
+          ],
+        },
+      },
+      'get-programas': {
+        component: CulturaCatalog,
+        props: {
+          resource: 'programas',
+          title: 'Programas Culturales',
+          groupByField: 'estado',
+          groupByLabel: 'Estado',
+          columns: [
+            { key: 'nombre', label: 'Programa' },
+            { key: 'estado', label: 'Estado', badge: true },
+            { key: 'bajada', label: 'Descripción' },
+          ],
+        },
+      },
+      'get-museos': {
+        component: CulturaCatalog,
+        props: {
+          resource: 'museos',
+          title: 'Museos Nacionales',
+          groupByField: 'provincia',
+          groupByLabel: 'Provincia',
+          columns: [
+            { key: 'nombre', label: 'Museo' },
+            { key: 'provincia', label: 'Provincia', badge: true },
+            { key: 'direccion', label: 'Dirección' },
+            { key: 'telefono', label: 'Teléfono' },
+          ],
+        },
+      },
+      'get-institutos': {
+        component: CulturaCatalog,
+        props: {
+          resource: 'institutos',
+          title: 'Institutos Culturales',
+          groupByField: 'provincia',
+          groupByLabel: 'Provincia',
+          columns: [
+            { key: 'nombre', label: 'Instituto' },
+            { key: 'provincia', label: 'Provincia', badge: true },
+            { key: 'direccion', label: 'Dirección' },
+            { key: 'telefono', label: 'Teléfono' },
+          ],
+        },
+      },
       'get-tramites': asyncEntry(() => import('~/components/sites/cultura/GetTramitesExamples.vue')),
       'get-convocatorias': asyncEntry(() => import('~/components/sites/cultura/GetConvocatoriasExamples.vue')),
     },
@@ -34,14 +259,142 @@ export const siteExtensions: Record<string, SiteExtensions> = {
   'georef.argentina': {
     examples: {
       'get-provincias': asyncEntry(() => import('~/components/sites/georef/GetProvinciasExamples.vue')),
+      'post-provincias': {
+        component: GeorefBulkPost,
+        props: {
+          resource: 'provincias',
+          title: 'Provincias devueltas en el lote',
+          resultKey: 'provincias',
+          defaultPayload: { provincias: [{ nombre: 'Salta' }, { nombre: 'Córdoba' }, { nombre: 'Mendoza' }] },
+          columns: [
+            { key: 'id', label: 'ID', badge: true },
+            { key: 'nombre', label: 'Provincia' },
+            { key: 'lat', label: 'Lat', align: 'right' },
+            { key: 'lon', label: 'Lon', align: 'right' },
+          ],
+        },
+      },
       'get-departamentos': asyncEntry(() => import('~/components/sites/georef/GetDepartamentosExamples.vue')),
+      'post-departamentos': {
+        component: GeorefBulkPost,
+        props: {
+          resource: 'departamentos',
+          title: 'Departamentos devueltos en el lote',
+          resultKey: 'departamentos',
+          defaultPayload: { departamentos: [{ provincia: 'Salta', max: 3 }, { provincia: 'Tucumán', max: 3 }] },
+          columns: [
+            { key: 'id', label: 'ID', badge: true },
+            { key: 'nombre', label: 'Departamento' },
+            { key: 'provincia_nombre', label: 'Provincia' },
+          ],
+        },
+      },
       'get-municipios': asyncEntry(() => import('~/components/sites/georef/GetMunicipiosExamples.vue')),
+      'post-municipios': {
+        component: GeorefBulkPost,
+        props: {
+          resource: 'municipios',
+          title: 'Municipios devueltos en el lote',
+          resultKey: 'municipios',
+          defaultPayload: { municipios: [{ provincia: 'Córdoba', max: 3 }, { provincia: 'Mendoza', max: 3 }] },
+          columns: [
+            { key: 'id', label: 'ID', badge: true },
+            { key: 'nombre', label: 'Municipio' },
+            { key: 'provincia_nombre', label: 'Provincia' },
+          ],
+        },
+      },
       'get-localidades-censales': asyncEntry(() => import('~/components/sites/georef/GetLocalidadesCensalesExamples.vue')),
+      'post-localidades-censales': {
+        component: GeorefBulkPost,
+        props: {
+          resource: 'localidades-censales',
+          title: 'Localidades censales del lote',
+          resultKey: 'localidades_censales',
+          defaultPayload: { localidades_censales: [{ provincia: 'Salta', max: 3 }, { provincia: 'Jujuy', max: 3 }] },
+          columns: [
+            { key: 'id', label: 'ID', badge: true },
+            { key: 'nombre', label: 'Localidad censal' },
+            { key: 'provincia_nombre', label: 'Provincia' },
+          ],
+        },
+      },
       'get-asentamientos': asyncEntry(() => import('~/components/sites/georef/GetAsentamientosExamples.vue')),
+      'post-asentamientos': {
+        component: GeorefBulkPost,
+        props: {
+          resource: 'asentamientos',
+          title: 'Asentamientos devueltos en el lote',
+          resultKey: 'asentamientos',
+          defaultPayload: { asentamientos: [{ provincia: 'Buenos Aires', max: 3 }, { provincia: 'Santa Fe', max: 3 }] },
+          columns: [
+            { key: 'id', label: 'ID', badge: true },
+            { key: 'nombre', label: 'Asentamiento' },
+            { key: 'provincia_nombre', label: 'Provincia' },
+          ],
+        },
+      },
       'get-localidades': asyncEntry(() => import('~/components/sites/georef/GetLocalidadesExamples.vue')),
+      'post-localidades': {
+        component: GeorefBulkPost,
+        props: {
+          resource: 'localidades',
+          title: 'Localidades devueltas en el lote',
+          resultKey: 'localidades',
+          defaultPayload: { localidades: [{ nombre: 'Cafayate', max: 3 }, { nombre: 'Bariloche', max: 3 }] },
+          columns: [
+            { key: 'id', label: 'ID', badge: true },
+            { key: 'nombre', label: 'Localidad' },
+            { key: 'provincia_nombre', label: 'Provincia' },
+          ],
+        },
+      },
       'get-calles': asyncEntry(() => import('~/components/sites/georef/GetCallesExamples.vue')),
+      'post-calles': {
+        component: GeorefBulkPost,
+        props: {
+          resource: 'calles',
+          title: 'Calles devueltas en el lote',
+          resultKey: 'calles',
+          defaultPayload: { calles: [{ nombre: 'Corrientes', provincia: '02', max: 3 }, { nombre: 'San Martín', provincia: '66', max: 3 }] },
+          columns: [
+            { key: 'id', label: 'ID', badge: true },
+            { key: 'nombre', label: 'Calle' },
+            { key: 'categoria', label: 'Categoría', badge: true },
+            { key: 'provincia_nombre', label: 'Provincia' },
+          ],
+        },
+      },
       'get-direcciones': asyncEntry(() => import('~/components/sites/georef/GetDireccionesExamples.vue')),
+      'post-direcciones': {
+        component: GeorefBulkPost,
+        props: {
+          resource: 'direcciones',
+          title: 'Direcciones normalizadas en el lote',
+          resultKey: 'direcciones',
+          defaultPayload: { direcciones: [{ direccion: 'Av. Corrientes 1000', provincia: '02' }, { direccion: 'Av. de Mayo 500', provincia: '02' }] },
+          columns: [
+            { key: 'nomenclatura', label: 'Dirección normalizada' },
+            { key: 'provincia_nombre', label: 'Provincia' },
+          ],
+        },
+      },
       'get-ubicacion': asyncEntry(() => import('~/components/sites/georef/GetUbicacionExamples.vue')),
+      'post-ubicacion': {
+        component: GeorefBulkPost,
+        props: {
+          resource: 'ubicacion',
+          title: 'Ubicaciones georreferenciadas en el lote',
+          resultKey: 'ubicacion',
+          defaultPayload: { ubicaciones: [{ lat: -34.6037, lon: -58.3816 }, { lat: -24.7821, lon: -65.4232 }] },
+          columns: [
+            { key: 'provincia_nombre', label: 'Provincia', badge: true },
+            { key: 'departamento_nombre', label: 'Departamento' },
+            { key: 'lat', label: 'Lat', align: 'right' },
+            { key: 'lon', label: 'Lon', align: 'right' },
+          ],
+        },
+      },
     },
     playgrounds: {
       'get-{filename}': asyncEntry(() => import('~/components/sites/georef/GetFilenamePlayground.vue')),
@@ -71,6 +424,7 @@ export const siteExtensions: Record<string, SiteExtensions> = {
       series: asyncEntry(() => import('~/components/sites/series-tiempo/SeriesExamples.vue')),
       search: asyncEntry(() => import('~/components/sites/series-tiempo/SearchExamples.vue')),
       search_listas: asyncEntry(() => import('~/components/sites/series-tiempo/SearchListasExamples.vue')),
+      validate: asyncEntry(() => import('~/components/sites/series-tiempo/ValidateExamples.vue')),
     },
     playgrounds: {
       dump: asyncEntry(() => import('~/components/sites/series-tiempo/DumpPlayground.vue')),
@@ -112,6 +466,28 @@ export const siteExtensions: Record<string, SiteExtensions> = {
       getHistoricalBonds: { component: Data912Historical, props: { urlBase: 'https://data912.com/historical/bonds/', defaultTicker: 'AL30' } },
       getEodVolatilities: asyncEntry(() => import('~/components/sites/data912/VolatilityExamples.vue')),
       getEodOptionChain: asyncEntry(() => import('~/components/sites/data912/OptionChainExamples.vue')),
+      postContact: asyncEntry(() => import('~/components/sites/data912/ContactExamples.vue')),
+    },
+  },
+
+  iol: {
+    examples: {
+      HealthCheck_Check: { component: IolExplorer, props: { kind: 'health' } },
+      Token_Token: { component: IolExplorer, props: { kind: 'token' } },
+      MiCuenta_Portafolio: { component: IolExplorer, props: { kind: 'portafolio' } },
+      MiCuenta_EstadoCuenta: { component: IolExplorer, props: { kind: 'estadoCuenta' } },
+      MiCuenta_Operaciones: { component: IolExplorer, props: { kind: 'operaciones' } },
+      MiCuenta_Operacion: { component: IolExplorer, props: { kind: 'operacionDetalle' } },
+      MiCuenta_Cancelar: { component: IolExplorer, props: { kind: 'operacionCancelar' } },
+      Operar_Comprar: { component: IolExplorer, props: { kind: 'comprar' } },
+      Operar_Vender: { component: IolExplorer, props: { kind: 'vender' } },
+      Titulos_Titulos: { component: IolExplorer, props: { kind: 'titulo' } },
+      Titulos_Opciones: { component: IolExplorer, props: { kind: 'opciones' } },
+      Titulos_InstrumentosPorPais: { component: IolExplorer, props: { kind: 'instrumentos' } },
+      Titulos_PanelCotizaciones: { component: IolExplorer, props: { kind: 'panelCotizaciones' } },
+      Titulos_PanelesPorInstrumento: { component: IolExplorer, props: { kind: 'paneles' } },
+      Titulos_Cotizacion: { component: IolExplorer, props: { kind: 'cotizacion' } },
+      Titulos_CotizacionSerieHistorica: { component: IolExplorer, props: { kind: 'serieHistorica' } },
     },
   },
 }
