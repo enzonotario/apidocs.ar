@@ -108,3 +108,21 @@ body {
 .apidocs-example-root canvas {
   max-width: 100%;
 }
+
+/*
+ * Unlayered logical padding helpers so Nuxt UI inputs/selects with leading/trailing
+ * icons (ps-*, pe-*) are never overridden by unlayered .px-* utilities in v-openapi/style.css.
+ */
+.ps-7 { padding-inline-start: calc(var(--spacing, 0.25rem) * 7); }
+.ps-8 { padding-inline-start: calc(var(--spacing, 0.25rem) * 8); }
+.ps-9 { padding-inline-start: calc(var(--spacing, 0.25rem) * 9); }
+.ps-10 { padding-inline-start: calc(var(--spacing, 0.25rem) * 10); }
+.ps-11 { padding-inline-start: calc(var(--spacing, 0.25rem) * 11); }
+.ps-12 { padding-inline-start: calc(var(--spacing, 0.25rem) * 12); }
+
+.pe-7 { padding-inline-end: calc(var(--spacing, 0.25rem) * 7); }
+.pe-8 { padding-inline-end: calc(var(--spacing, 0.25rem) * 8); }
+.pe-9 { padding-inline-end: calc(var(--spacing, 0.25rem) * 9); }
+.pe-10 { padding-inline-end: calc(var(--spacing, 0.25rem) * 10); }
+.pe-11 { padding-inline-end: calc(var(--spacing, 0.25rem) * 11); }
+.pe-12 { padding-inline-end: calc(var(--spacing, 0.25rem) * 12); }
