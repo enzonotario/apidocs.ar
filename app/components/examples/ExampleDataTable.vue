@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { TableColumn as NuxtTableColumn } from '@nuxt/ui'
+
 export interface TableColumn {
   key: string
   label: string
@@ -16,11 +18,13 @@ const props = withDefaults(defineProps<{
   searchPlaceholder?: string
   pageSize?: number
   emptyMessage?: string
+  loading?: boolean
 }>(), {
   searchable: true,
   searchPlaceholder: 'Filtrar resultados...',
   pageSize: 10,
   emptyMessage: 'No se encontraron resultados.',
+  loading: false,
 })
 
 const search = ref('')
@@ -48,6 +52,20 @@ const paginatedRows = computed(() => {
   const start = (page.value - 1) * props.pageSize
   return filteredRows.value.slice(start, start + props.pageSize)
 })
+
+const nuxtColumns = computed<NuxtTableColumn<Record<string, any>>[]>(() =>
+  props.columns.map(col => ({
+    id: col.key,
+    accessorKey: col.key,
+    header: col.label,
+    meta: {
+      class: {
+        th: col.align === 'right' ? 'text-right' : col.align === 'center' ? 'text-center' : 'text-left',
+        td: col.align === 'right' ? 'text-right tabular-nums' : col.align === 'center' ? 'text-center' : 'text-left',
+      },
+    },
+  })),
+)
 
 function cellValue(col: TableColumn, row: Record<string, any>) {
   const raw = row[col.key]
@@ -82,56 +100,36 @@ function cellValue(col: TableColumn, row: Record<string, any>) {
       </div>
     </div>
 
-    <div v-if="paginatedRows.length > 0" class="overflow-x-auto">
-      <table class="!my-0 w-full border-collapse text-sm">
-        <thead>
-          <tr class="border-b border-[var(--vp-c-divider,#e2e2e3)] text-xs uppercase text-[var(--vp-c-text-2,#67676c)]">
-            <th
-              v-for="col in columns"
-              :key="col.key"
-              class="px-3 py-2 font-semibold"
-              :class="{
-                'text-left': !col.align || col.align === 'left',
-                'text-right': col.align === 'right',
-                'text-center': col.align === 'center',
-              }"
-            >
-              {{ col.label }}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr
-            v-for="(row, rowIdx) in paginatedRows"
-            :key="rowIdx"
-            class="border-b border-[var(--vp-c-divider,#e2e2e3)]/60 transition-colors hover:bg-[var(--vp-c-default-soft,rgba(142,150,170,0.08))]"
+    <UTable
+      v-if="paginatedRows.length > 0 || loading"
+      :data="paginatedRows"
+      :columns="nuxtColumns"
+      :loading="loading"
+      :empty="emptyMessage"
+      :ui="{
+        root: 'overflow-x-auto',
+        th: 'py-2.5 px-3 text-xs uppercase',
+        td: 'py-2.5 px-3 text-sm',
+      }"
+    >
+      <template
+        v-for="col in columns"
+        :key="col.key"
+        #[`${col.key}-cell`]="{ row }"
+      >
+        <slot :name="`cell-${col.key}`" :row="row.original" :value="row.original[col.key]">
+          <UBadge
+            v-if="col.badge"
+            :color="col.badgeColor ? col.badgeColor(row.original[col.key], row.original) : 'neutral'"
+            variant="subtle"
+            size="sm"
           >
-            <td
-              v-for="col in columns"
-              :key="col.key"
-              class="px-3 py-2 align-middle"
-              :class="{
-                'text-left': !col.align || col.align === 'left',
-                'text-right tabular-nums': col.align === 'right',
-                'text-center': col.align === 'center',
-              }"
-            >
-              <slot :name="`cell-${col.key}`" :row="row" :value="row[col.key]">
-                <UBadge
-                  v-if="col.badge"
-                  :color="col.badgeColor ? col.badgeColor(row[col.key], row) : 'neutral'"
-                  variant="subtle"
-                  size="sm"
-                >
-                  {{ cellValue(col, row) }}
-                </UBadge>
-                <span v-else>{{ cellValue(col, row) }}</span>
-              </slot>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+            {{ cellValue(col, row.original) }}
+          </UBadge>
+          <span v-else>{{ cellValue(col, row.original) }}</span>
+        </slot>
+      </template>
+    </UTable>
 
     <ExamplesExampleEmpty v-else :message="emptyMessage" />
 

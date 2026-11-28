@@ -54,20 +54,13 @@ fetchData()
     <ExamplesExampleLoading v-if="loading" />
     <ExamplesExampleError v-else-if="error" :message="error" @retry="fetchData" />
 
-    <div v-else-if="data">
-      <h3>Lista de {{ listOptions.find(opt => opt.value === selectedList)?.label || selectedList }}</h3>
-      <table>
-        <thead>
-          <tr>
-            <th>Nombre</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="(item, index) in data.data" :key="index">
-            <td>{{ item }}</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <ExamplesExampleDataTable
+      v-else-if="data"
+      :title="`Lista de ${listOptions.find(opt => opt.value === selectedList)?.label || selectedList}`"
+      :rows="(data.data ?? []).map((item) => ({ nombre: item }))"
+      :columns="[{ key: 'nombre', label: 'Nombre' }]"
+      :page-size="20"
+      search-placeholder="Filtrar lista..."
+    />
   </div>
 </template>

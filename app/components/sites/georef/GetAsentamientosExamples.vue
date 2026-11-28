@@ -186,34 +186,21 @@ watch(selectedLocalidadCensal, async (loc) => {
       <Scatter :data="chartDataAsentamientos" :options="chartOptionsAsentamientos" :plugins="[ChartDataLabels, zoomPlugin]" :width="500" :height="400"/>
     </UCard>
 
-    <h3>Asentamientos</h3>
-    <table>
-      <thead>
-      <tr>
-        <th>Nombre</th>
-        <th>Categoría</th>
-        <th>Fuente</th>
-        <th>Latitud</th>
-        <th>Longitud</th>
-        <th>Departamento</th>
-        <th>Municipio</th>
-        <th>Provincia</th>
-        <th>Localidad Censal</th>
-      </tr>
-      </thead>
-      <tbody>
-      <tr v-for="a in asentamientos" :key="a.id">
-        <td>{{ a.nombre }}</td>
-        <td>{{ a.categoria }}</td>
-        <td>{{ a.fuente }}</td>
-        <td>{{ a.centroide_lat?.toFixed(4) }}</td>
-        <td>{{ a.centroide_lon?.toFixed(4) }}</td>
-        <td>{{ a.departamento_nombre }}</td>
-        <td>{{ a.municipio_nombre }}</td>
-        <td>{{ a.provincia_nombre }}</td>
-        <td>{{ a.localidad_censal_nombre }}</td>
-      </tr>
-      </tbody>
-    </table>
+    <ExamplesExampleDataTable
+      title="Asentamientos"
+      :rows="asentamientos"
+      :columns="[
+        { key: 'nombre', label: 'Nombre' },
+        { key: 'categoria', label: 'Categoría', badge: true },
+        { key: 'fuente', label: 'Fuente', badge: true },
+        { key: 'centroide_lat', label: 'Latitud', align: 'right', format: (v) => (typeof v === 'number' ? v.toFixed(4) : '—') },
+        { key: 'centroide_lon', label: 'Longitud', align: 'right', format: (v) => (typeof v === 'number' ? v.toFixed(4) : '—') },
+        { key: 'departamento_nombre', label: 'Departamento' },
+        { key: 'municipio_nombre', label: 'Municipio' },
+        { key: 'provincia_nombre', label: 'Provincia' },
+        { key: 'localidad_censal_nombre', label: 'Localidad Censal' },
+      ]"
+      search-placeholder="Filtrar asentamientos..."
+    />
   </div>
 </template>

@@ -96,43 +96,26 @@ watch(currentPage, page => fetchCalles(page))
       </div>
     </ExamplesExampleToolbar>
 
-    <h3>Calles de {{ selectedLocalidadCensal }}, {{ selectedDepartamento }}, {{ selectedProvincia }}</h3>
-
-    <div v-if="calles.length" class="overflow-x-auto">
-      <table>
-        <thead>
-          <tr>
-            <th>Nombre</th>
-            <th>Nomenclatura</th>
-            <th>Categoría</th>
-            <th>Fuente</th>
-            <th>Altura Inicio Izq</th>
-            <th>Altura Inicio Der</th>
-            <th>Altura Fin Izq</th>
-            <th>Altura Fin Der</th>
-            <th>Departamento</th>
-            <th>Provincia</th>
-            <th>Localidad Censal</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="c in calles" :key="c.id">
-            <td>{{ c.nombre }}</td>
-            <td>{{ c.nomenclatura }}</td>
-            <td>{{ c.categoria }}</td>
-            <td>{{ c.fuente }}</td>
-            <td>{{ c.altura_inicio_izquierda }}</td>
-            <td>{{ c.altura_inicio_derecha }}</td>
-            <td>{{ c.altura_fin_izquierda }}</td>
-            <td>{{ c.altura_fin_derecha }}</td>
-            <td>{{ c.departamento_nombre }}</td>
-            <td>{{ c.provincia_nombre }}</td>
-            <td>{{ c.localidad_censal_nombre }}</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <ExamplesExampleEmpty v-else message="No hay calles para la selección actual." />
+    <ExamplesExampleDataTable
+      :title="`Calles de ${selectedLocalidadCensal}, ${selectedDepartamento}, ${selectedProvincia}`"
+      :rows="calles"
+      :columns="[
+        { key: 'nombre', label: 'Nombre' },
+        { key: 'nomenclatura', label: 'Nomenclatura' },
+        { key: 'categoria', label: 'Categoría', badge: true },
+        { key: 'fuente', label: 'Fuente', badge: true },
+        { key: 'altura_inicio_izquierda', label: 'Inicio Izq', align: 'right' },
+        { key: 'altura_inicio_derecha', label: 'Inicio Der', align: 'right' },
+        { key: 'altura_fin_izquierda', label: 'Fin Izq', align: 'right' },
+        { key: 'altura_fin_derecha', label: 'Fin Der', align: 'right' },
+        { key: 'departamento_nombre', label: 'Departamento' },
+        { key: 'provincia_nombre', label: 'Provincia' },
+        { key: 'localidad_censal_nombre', label: 'Localidad Censal' },
+      ]"
+      :page-size="25"
+      search-placeholder="Filtrar calles..."
+      empty-message="No hay calles para la selección actual."
+    />
 
     <div v-if="totalPages > 1" class="flex items-center justify-end gap-3">
       <UButton

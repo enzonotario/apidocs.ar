@@ -369,22 +369,17 @@ watch([anioEleccion, tipoRecuento, tipoEleccion, categoriaId, distritoId, seccio
         </div>
       </div>
 
-      <table>
-        <thead>
-          <tr>
-            <th>Agrupación</th>
-            <th>Votos</th>
-            <th>Porcentaje</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="agrupacion in resultados.valoresTotalizadosPositivos" :key="agrupacion.idAgrupacion">
-            <td>{{ agrupacion.nombreAgrupacion }}</td>
-            <td class="text-right font-mono">{{ agrupacion.votos?.toLocaleString() }}</td>
-            <td class="text-right font-mono">{{ agrupacion.votosPorcentaje?.toFixed(1) }}%</td>
-          </tr>
-        </tbody>
-      </table>
+      <ExamplesExampleDataTable
+        title="Resultados por Agrupación"
+        :rows="resultados.valoresTotalizadosPositivos ?? []"
+        :columns="[
+          { key: 'nombreAgrupacion', label: 'Agrupación' },
+          { key: 'votos', label: 'Votos', align: 'right', format: (v) => (v != null ? Number(v).toLocaleString('es-AR') : '—') },
+          { key: 'votosPorcentaje', label: 'Porcentaje', align: 'right', badge: true, format: (v) => (v != null ? `${Number(v).toFixed(1)}%` : '—') },
+        ]"
+        :searchable="false"
+        :page-size="25"
+      />
 
       <h3>Otros Resultados</h3>
 
@@ -392,34 +387,33 @@ watch([anioEleccion, tipoRecuento, tipoEleccion, categoriaId, distritoId, seccio
         <div>
           <Doughnut :data="chartDataOtros" :options="chartOptionsOtros" :height="250" />
         </div>
-        <div v-if="resultados.valoresTotalizadosOtros">
-          <table>
-            <thead>
-              <tr>
-                <th>Tipo</th>
-                <th>Votos</th>
-                <th>Porcentaje</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>Votos Nulos</td>
-                <td class="text-right font-mono">{{ resultados.valoresTotalizadosOtros.votosNulos.toLocaleString() }}</td>
-                <td class="text-right font-mono">{{ resultados.valoresTotalizadosOtros?.votosNulosPorcentaje?.toFixed(1) }}%</td>
-              </tr>
-              <tr>
-                <td>Votos en Blanco</td>
-                <td class="text-right font-mono">{{ resultados.valoresTotalizadosOtros?.votosEnBlanco?.toLocaleString() }}</td>
-                <td class="text-right font-mono">{{ resultados.valoresTotalizadosOtros?.votosEnBlancoPorcentaje?.toFixed(1) }}%</td>
-              </tr>
-              <tr>
-                <td>Votos Recurridos/Impugnados</td>
-                <td class="text-right font-mono">{{ resultados.valoresTotalizadosOtros?.votosRecurridosComandoImpugnados?.toLocaleString() }}</td>
-                <td class="text-right font-mono">{{ resultados.valoresTotalizadosOtros?.votosRecurridosComandoImpugnadosPorcentaje?.toFixed(1) }}%</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <ExamplesExampleDataTable
+          v-if="resultados.valoresTotalizadosOtros"
+          title="Detalle de otros votos"
+          :rows="[
+            {
+              tipo: 'Votos Nulos',
+              votos: resultados.valoresTotalizadosOtros.votosNulos,
+              porcentaje: resultados.valoresTotalizadosOtros.votosNulosPorcentaje,
+            },
+            {
+              tipo: 'Votos en Blanco',
+              votos: resultados.valoresTotalizadosOtros.votosEnBlanco,
+              porcentaje: resultados.valoresTotalizadosOtros.votosEnBlancoPorcentaje,
+            },
+            {
+              tipo: 'Votos Recurridos / Impugnados',
+              votos: resultados.valoresTotalizadosOtros.votosRecurridosComandoImpugnados,
+              porcentaje: resultados.valoresTotalizadosOtros.votosRecurridosComandoImpugnadosPorcentaje,
+            },
+          ]"
+          :columns="[
+            { key: 'tipo', label: 'Tipo' },
+            { key: 'votos', label: 'Votos', align: 'right', format: (v) => (v != null ? Number(v).toLocaleString('es-AR') : '—') },
+            { key: 'porcentaje', label: 'Porcentaje', align: 'right', badge: true, format: (v) => (v != null ? `${Number(v).toFixed(1)}%` : '—') },
+          ]"
+          :searchable="false"
+        />
       </div>
     </div>
 

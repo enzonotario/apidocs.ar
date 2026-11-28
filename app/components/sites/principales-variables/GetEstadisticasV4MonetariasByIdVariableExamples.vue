@@ -244,33 +244,17 @@ onMounted(() => fetchVariableData(idVariable.value))
         </div>
       </UCard>
 
-      <div v-if="variableData.detalle?.length" class="space-y-2">
-        <div class="flex items-center justify-between">
-          <h3 class="!m-0 text-base font-semibold">
-            Datos Históricos
-          </h3>
-          <UBadge color="neutral" variant="subtle">
-            {{ variableData.detalle.length }} registros
-          </UBadge>
-        </div>
-
-        <div class="max-h-96 overflow-y-auto rounded-lg border border-default">
-          <table>
-            <thead>
-              <tr>
-                <th>Fecha</th>
-                <th>Valor</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="(item, index) in variableData.detalle.slice().reverse()" :key="index">
-                <td>{{ new Date(item.fecha).toLocaleDateString('es-AR') }}</td>
-                <td>{{ new Intl.NumberFormat('es-AR', { maximumFractionDigits: 2 }).format(item.valor) }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <ExamplesExampleDataTable
+        v-if="variableData.detalle?.length"
+        title="Datos Históricos"
+        :rows="variableData.detalle.slice().reverse()"
+        :columns="[
+          { key: 'fecha', label: 'Fecha', format: (v: string) => new Date(v).toLocaleDateString('es-AR') },
+          { key: 'valor', label: 'Valor', align: 'right', format: (v: number) => new Intl.NumberFormat('es-AR', { maximumFractionDigits: 2 }).format(v) },
+        ]"
+        :page-size="15"
+        search-placeholder="Filtrar por fecha..."
+      />
     </div>
 
     <ExamplesExampleEmpty v-else message="No hay datos disponibles" />

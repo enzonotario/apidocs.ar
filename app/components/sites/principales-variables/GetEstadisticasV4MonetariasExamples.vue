@@ -1,12 +1,11 @@
-<script setup>
-import { computed, onMounted, ref } from 'vue'
+<script setup lang="ts">
+import type { TableColumn } from '~/components/examples/ExampleDataTable.vue'
 
-const monetariasData = ref([])
+const monetariasData = ref<Record<string, any>[]>([])
 const loading = ref(false)
-const error = ref(null)
-const filterText = ref('')
+const error = ref<string | null>(null)
 const selectedCategory = ref('__all__')
-const categories = ref([])
+const categories = ref<string[]>([])
 
 async function fetchMonetariasData() {
   loading.value = true
@@ -18,17 +17,17 @@ async function fetchMonetariasData() {
 
     if (data.status === 200 && data.results) {
       monetariasData.value = data.results
-      const uniqueCategories = [...new Set(data.results.map(item => item.categoria))]
+      const uniqueCategories = [...new Set(data.results.map((item: any) => item.categoria).filter(Boolean))] as string[]
       categories.value = uniqueCategories
       if (uniqueCategories.length > 0) {
-        selectedCategory.value = uniqueCategories[0]
+        selectedCategory.value = uniqueCategories[0]!
       }
     }
     else {
       error.value = 'Respuesta inválida de la API'
     }
   }
-  catch (err) {
+  catch (err: any) {
     error.value = err.message
   }
   finally {
@@ -37,89 +36,64 @@ async function fetchMonetariasData() {
 }
 
 const categoryItems = computed(() => [
-  { label: 'Todas', value: '__all__' },
+  { label: 'Todas las categorías', value: '__all__' },
   ...categories.value.map(c => ({ label: c, value: c })),
 ])
 
 const filteredMonetariasData = computed(() => {
-  let filtered = monetariasData.value
-
-  if (selectedCategory.value && selectedCategory.value !== '__all__') {
-    filtered = filtered.filter(item => item.categoria === selectedCategory.value)
+  if (!selectedCategory.value || selectedCategory.value === '__all__') {
+    return monetariasData.value
   }
-
-  if (filterText.value) {
-    const searchTerm = filterText.value.toLowerCase()
-    filtered = filtered.filter(item =>
-      item.descripcion.toLowerCase().includes(searchTerm)
-      || item.idVariable.toString().includes(searchTerm),
-    )
-  }
-
-  return filtered
+  return monetariasData.value.filter(item => item.categoria === selectedCategory.value)
 })
+
+const columns: TableColumn[] = [
+  { key: 'idVariable', label: 'ID', badge: true },
+  { key: 'descripcion', label: 'Descripción' },
+  { key: 'categoria', label: 'Categoría', badge: true },
+  { key: 'tipoSerie', label: 'Tipo Serie' },
+  { key: 'periodicidad', label: 'Periodicidad', badge: true },
+  {
+    key: 'ultValorInformado',
+    label: 'Último Valor',
+    align: 'right',
+    format: (v: number) => (v != null ? new Intl.NumberFormat('es-AR', { maximumFractionDigits: 2 }).format(v) : '—'),
+  },
+  {
+    key: 'ultFechaInformada',
+    label: 'Última Fecha',
+    align: 'right',
+    format: (v: string) => (v ? new Date(v).toLocaleDateString('es-AR') : '—'),
+  },
+]
 
 onMounted(fetchMonetariasData)
 </script>
 
 <template>
-  <div class="relative">
+  <div class="relative space-y-4">
     <ExamplesExampleLoading v-if="loading" />
     <ExamplesExampleError v-else-if="error" :message="error" @retry="fetchMonetariasData" />
 
-    <div v-else>
+    <template v-else>
       <ExamplesExampleToolbar>
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <UFormField label="Categoría">
-            <USelect
-              v-model="selectedCategory"
-              :items="categoryItems"
-              value-key="value"
-              class="w-full"
-            />
-          </UFormField>
-
-          <UFormField label="Buscar">
-            <UInput
-              v-model="filterText"
-              icon="i-lucide-search"
-              placeholder="Filtrar por descripción o ID..."
-              class="w-full"
-            />
-          </UFormField>
-        </div>
+        <UFormField label="Categoría">
+          <USelect
+            v-model="selectedCategory"
+            :items="categoryItems"
+            value-key="value"
+            class="w-full sm:max-w-md"
+          />
+        </UFormField>
       </ExamplesExampleToolbar>
 
-      <h3>Variables Monetarias</h3>
-
-      <div class="overflow-x-auto">
-        <table>
-          <thead>
-            <tr>
-              <th>ID Variable</th>
-              <th>Descripción</th>
-              <th>Categoría</th>
-              <th>Tipo Serie</th>
-              <th>Periodicidad</th>
-              <th>Último Valor</th>
-              <th>Última Fecha</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="item in filteredMonetariasData" :key="item.idVariable">
-              <td>{{ item.idVariable }}</td>
-              <td class="max-w-xs">{{ item.descripcion }}</td>
-              <td>{{ item.categoria }}</td>
-              <td>{{ item.tipoSerie }}</td>
-              <td>{{ item.periodicidad }}</td>
-              <td>{{ new Intl.NumberFormat('es-AR', { maximumFractionDigits: 2 }).format(item.ultValorInformado) }}</td>
-              <td>{{ new Date(item.ultFechaInformada).toLocaleDateString('es-AR') }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <ExamplesExampleEmpty v-if="filteredMonetariasData.length === 0" />
-    </div>
+      <ExamplesExampleDataTable
+        title="Variables Monetarias (BCRA)"
+        :rows="filteredMonetariasData"
+        :columns="columns"
+        :page-size="15"
+        search-placeholder="Filtrar por descripción o ID..."
+      />
+    </template>
   </div>
 </template>

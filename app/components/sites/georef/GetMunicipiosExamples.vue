@@ -150,30 +150,19 @@ const chartData = computed(() => ({
       <Scatter :data="chartData" :options="chartOptionsRef" :plugins="[ChartDataLabels, zoomPlugin]" :width="500" :height="400"/>
     </UCard>
 
-    <h3>Municipios de {{ selectedProvincia }}</h3>
-    <table>
-      <thead>
-      <tr>
-        <th>Nombre completo</th>
-        <th>Nombre</th>
-        <th>Categoría</th>
-        <th>Fuente</th>
-        <th>Latitud</th>
-        <th>Longitud</th>
-        <th>Intersección prov.</th>
-      </tr>
-      </thead>
-      <tbody>
-      <tr v-for="mun in municipios" :key="mun.id">
-        <td>{{ mun.nombre_completo }}</td>
-        <td>{{ mun.nombre }}</td>
-        <td>{{ mun.categoria }}</td>
-        <td>{{ mun.fuente }}</td>
-        <td>{{ mun.centroide_lat.toFixed(4) }}</td>
-        <td>{{ mun.centroide_lon.toFixed(4) }}</td>
-        <td>{{ mun.provincia_interseccion.toFixed(4) }}</td>
-      </tr>
-      </tbody>
-    </table>
+    <ExamplesExampleDataTable
+      :title="`Municipios de ${selectedProvincia}`"
+      :rows="municipios"
+      :columns="[
+        { key: 'nombre_completo', label: 'Nombre completo' },
+        { key: 'nombre', label: 'Nombre' },
+        { key: 'categoria', label: 'Categoría', badge: true },
+        { key: 'fuente', label: 'Fuente', badge: true },
+        { key: 'centroide_lat', label: 'Latitud', align: 'right', format: (v) => (typeof v === 'number' ? v.toFixed(4) : '—') },
+        { key: 'centroide_lon', label: 'Longitud', align: 'right', format: (v) => (typeof v === 'number' ? v.toFixed(4) : '—') },
+        { key: 'provincia_interseccion', label: 'Intersección prov.', align: 'right', format: (v) => (typeof v === 'number' ? v.toFixed(4) : '—') },
+      ]"
+      search-placeholder="Filtrar municipios..."
+    />
   </div>
 </template>

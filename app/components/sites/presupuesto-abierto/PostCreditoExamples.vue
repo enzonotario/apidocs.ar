@@ -140,28 +140,27 @@ const chartOptions = computed(() => {
 </script>
 
 <template>
-  <div v-if="isLoading">Cargando datos...</div>
-  <div v-else-if="error">Error al cargar datos: {{ error }}</div>
-  <div v-else>
-    <h3>Distribución de Crédito por Finalidad</h3>
-    <Bar :data="chartData" :options="chartOptions" :height="200" />
+  <div class="space-y-4">
+    <ExamplesExampleLoading v-if="isLoading" />
+    <ExamplesExampleError v-else-if="error" :message="error" />
+    <template v-else>
+      <UCard variant="outline" :ui="{ body: 'p-4 sm:p-5' }">
+        <h3 class="!mt-0 mb-3 text-base font-semibold">
+          Distribución de Crédito por Finalidad
+        </h3>
+        <Bar :data="chartData" :options="chartOptions" :height="200" />
+      </UCard>
 
-    <h3>Datos de Crédito por Finalidad y Función</h3>
-    <table>
-      <thead>
-        <tr>
-          <th>Finalidad</th>
-          <th>Función</th>
-          <th>Crédito Vigente</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="(item, index) in data" :key="index">
-          <td>{{ item.finalidad_desc }}</td>
-          <td>{{ item.funcion_desc }}</td>
-          <td>${{ item.credito_vigente.toLocaleString('es-AR') }}</td>
-        </tr>
-      </tbody>
-    </table>
+      <ExamplesExampleDataTable
+        title="Datos de Crédito por Finalidad y Función"
+        :rows="data"
+        :columns="[
+          { key: 'finalidad_desc', label: 'Finalidad', badge: true },
+          { key: 'funcion_desc', label: 'Función' },
+          { key: 'credito_vigente', label: 'Crédito Vigente', align: 'right', format: (v) => `$${Number(v ?? 0).toLocaleString('es-AR')}` },
+        ]"
+        search-placeholder="Filtrar por finalidad o función..."
+      />
+    </template>
   </div>
 </template>

@@ -1,9 +1,9 @@
-<script setup>
-import { onMounted, ref } from 'vue'
+<script setup lang="ts">
+import type { TableColumn } from '~/components/examples/ExampleDataTable.vue'
 
-const data = ref([])
+const data = ref<Record<string, any>[]>([])
 const loading = ref(false)
-const error = ref(null)
+const error = ref<string | null>(null)
 
 async function fetchData() {
   loading.value = true
@@ -13,7 +13,7 @@ async function fetchData() {
     if (!response.ok) throw new Error(`HTTP ${response.status}`)
     data.value = await response.json()
   }
-  catch (err) {
+  catch (err: any) {
     error.value = err.message
   }
   finally {
@@ -21,7 +21,20 @@ async function fetchData() {
   }
 }
 
-const fmt = n => n != null ? new Intl.NumberFormat('es-AR', { maximumFractionDigits: 2 }).format(n) : '-'
+const fmt = (n: any) => (n != null ? new Intl.NumberFormat('es-AR', { maximumFractionDigits: 2 }).format(n) : '—')
+
+const columns: TableColumn[] = [
+  { key: 'ticker_ar', label: 'Ticker AR', badge: true },
+  { key: 'ticker_usa', label: 'Ticker USA', badge: true },
+  { key: 'arg_panel', label: 'Panel AR' },
+  { key: 'usa_panel', label: 'Panel USA' },
+  { key: 'CCL_bid', label: 'CCL Bid', align: 'right', format: fmt },
+  { key: 'CCL_ask', label: 'CCL Ask', align: 'right', format: fmt },
+  { key: 'CCL_close', label: 'CCL Close', align: 'right', format: fmt },
+  { key: 'CCL_mark', label: 'CCL Mark', align: 'right', badge: true, format: fmt },
+  { key: 'ars_volume', label: 'Vol ARS', align: 'right', format: fmt },
+  { key: 'volume_rank', label: 'Rank Vol', align: 'right' },
+]
 
 onMounted(fetchData)
 </script>
@@ -31,41 +44,14 @@ onMounted(fetchData)
     <ExamplesExampleLoading v-if="loading" />
     <ExamplesExampleError v-else-if="error" :message="error" @retry="fetchData" />
 
-    <div v-else>
-      <h3>Dólar CCL en vivo</h3>
-      <div class="overflow-x-auto">
-        <table>
-          <thead>
-            <tr>
-              <th>Ticker AR</th>
-              <th>Ticker USA</th>
-              <th>Panel AR</th>
-              <th>Panel USA</th>
-              <th>CCL Bid</th>
-              <th>CCL Ask</th>
-              <th>CCL Close</th>
-              <th>CCL Mark</th>
-              <th>Vol ARS</th>
-              <th>Rank Vol</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="item in data" :key="item.ticker_ar">
-              <td class="font-mono font-semibold">{{ item.ticker_ar }}</td>
-              <td class="font-mono">{{ item.ticker_usa }}</td>
-              <td>{{ item.arg_panel }}</td>
-              <td>{{ item.usa_panel }}</td>
-              <td>{{ fmt(item.CCL_bid) }}</td>
-              <td>{{ fmt(item.CCL_ask) }}</td>
-              <td>{{ fmt(item.CCL_close) }}</td>
-              <td class="font-semibold">{{ fmt(item.CCL_mark) }}</td>
-              <td>{{ fmt(item.ars_volume) }}</td>
-              <td>{{ item.volume_rank }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <ExamplesExampleEmpty v-if="data.length === 0" message="No hay datos disponibles" />
-    </div>
+    <ExamplesExampleDataTable
+      v-else
+      title="Dólar CCL en vivo"
+      :rows="data"
+      :columns="columns"
+      :page-size="15"
+      search-placeholder="Filtrar por ticker AR o USA..."
+      empty-message="No hay datos disponibles"
+    />
   </div>
 </template>

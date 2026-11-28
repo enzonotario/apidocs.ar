@@ -45,24 +45,23 @@ fetchUbicacion()
     <ExamplesExampleLoading v-if="loading" />
     <ExamplesExampleError v-else-if="error" :message="error" @retry="fetchUbicacion" />
 
-    <div v-else-if="ubicacion">
-      <h3>Ubicación</h3>
-      <table>
-        <tbody>
-          <tr><th class="text-left">Provincia</th><td>{{ ubicacion.provincia_nombre }}</td></tr>
-          <tr><th class="text-left">Provincia Fuente</th><td>{{ ubicacion.provincia_fuente }}</td></tr>
-          <tr><th class="text-left">Provincia ID</th><td>{{ ubicacion.provincia_id }}</td></tr>
-          <tr><th class="text-left">Departamento</th><td>{{ ubicacion.departamento_nombre }}</td></tr>
-          <tr><th class="text-left">Departamento Fuente</th><td>{{ ubicacion.departamento_fuente }}</td></tr>
-          <tr><th class="text-left">Departamento ID</th><td>{{ ubicacion.departamento_id }}</td></tr>
-          <tr><th class="text-left">Municipio</th><td>{{ ubicacion.municipio_nombre }}</td></tr>
-          <tr><th class="text-left">Municipio Fuente</th><td>{{ ubicacion.municipio_fuente }}</td></tr>
-          <tr><th class="text-left">Municipio ID</th><td>{{ ubicacion.municipio_id }}</td></tr>
-          <tr><th class="text-left">Lat</th><td>{{ ubicacion.lat }}</td></tr>
-          <tr><th class="text-left">Lon</th><td>{{ ubicacion.lon }}</td></tr>
-        </tbody>
-      </table>
-    </div>
+    <ExamplesExampleKeyValueCard
+      v-else-if="ubicacion"
+      title="Ubicación georreferenciada"
+      :items="[
+        { label: 'Provincia', value: ubicacion.provincia_nombre, badge: true },
+        { label: 'Provincia ID', value: ubicacion.provincia_id, mono: true },
+        { label: 'Provincia Fuente', value: ubicacion.provincia_fuente },
+        { label: 'Departamento', value: ubicacion.departamento_nombre },
+        { label: 'Departamento ID', value: ubicacion.departamento_id, mono: true },
+        { label: 'Departamento Fuente', value: ubicacion.departamento_fuente },
+        { label: 'Municipio', value: ubicacion.municipio_nombre },
+        { label: 'Municipio ID', value: ubicacion.municipio_id, mono: true },
+        { label: 'Municipio Fuente', value: ubicacion.municipio_fuente },
+        { label: 'Latitud', value: ubicacion.lat, mono: true },
+        { label: 'Longitud', value: ubicacion.lon, mono: true },
+      ]"
+    />
     <ExamplesExampleEmpty v-else message="No hay datos para la ubicación actual." />
   </div>
 </template>

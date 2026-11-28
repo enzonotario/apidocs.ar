@@ -95,29 +95,19 @@ const chartOptions = computed(() => {
   <h3>Distribución geográfica</h3>
   <Scatter :data="chartData" :options="chartOptions" :plugins="[ChartDataLabels, zoomPlugin]" :width="500" :height="400"/>
 
-  <h3>Provincias de Argentina</h3>
-  <table>
-    <thead>
-    <tr>
-      <th>Nombre</th>
-      <th>Nombre Completo</th>
-      <th>Categoría</th>
-      <th>Latitud</th>
-      <th>Longitud</th>
-      <th>ISO Nombre</th>
-      <th>Fuente</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr v-for="prov in data.provincias" :key="prov.id">
-      <td>{{ prov.nombre }}</td>
-      <td>{{ prov.nombre_completo }}</td>
-      <td>{{ prov.categoria }}</td>
-      <td>{{ prov.centroide_lat.toFixed(2) }}</td>
-      <td>{{ prov.centroide_lon.toFixed(2) }}</td>
-      <td>{{ prov.iso_nombre }}</td>
-      <td>{{ prov.fuente }}</td>
-    </tr>
-    </tbody>
-  </table>
+  <ExamplesExampleDataTable
+    title="Provincias de Argentina"
+    :rows="data.provincias"
+    :columns="[
+      { key: 'nombre', label: 'Nombre' },
+      { key: 'nombre_completo', label: 'Nombre Completo' },
+      { key: 'categoria', label: 'Categoría', badge: true },
+      { key: 'centroide_lat', label: 'Latitud', align: 'right', format: (v) => (typeof v === 'number' ? v.toFixed(2) : '—') },
+      { key: 'centroide_lon', label: 'Longitud', align: 'right', format: (v) => (typeof v === 'number' ? v.toFixed(2) : '—') },
+      { key: 'iso_nombre', label: 'ISO Nombre' },
+      { key: 'fuente', label: 'Fuente', badge: true },
+    ]"
+    :page-size="25"
+    search-placeholder="Filtrar provincias..."
+  />
 </template>

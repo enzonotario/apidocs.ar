@@ -137,42 +137,20 @@ fetchData()
     <ExamplesExampleLoading v-if="loading" />
     <ExamplesExampleError v-else-if="error" :message="error" @retry="fetchData" />
 
-    <div v-else-if="data" class="space-y-3">
-      <div class="flex items-center justify-between">
-        <h3 class="!m-0 text-base font-semibold">
-          Resultados de búsqueda
-        </h3>
-        <UBadge color="neutral" variant="subtle">
-          {{ data.count }} resultados
-        </UBadge>
-      </div>
-
-      <div class="overflow-x-auto">
-        <table>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Título</th>
-              <th>Descripción</th>
-              <th>Frecuencia</th>
-              <th>Unidad</th>
-              <th>Fecha de inicio</th>
-              <th>Fecha de fin</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="(item, index) in data.data" :key="index">
-              <td class="font-mono text-xs">{{ item.field.id }}</td>
-              <td>{{ item.field.title }}</td>
-              <td>{{ item.field.description }}</td>
-              <td>{{ item.field.frequency }}</td>
-              <td>{{ item.field.units }}</td>
-              <td>{{ item.field.time_index_start }}</td>
-              <td>{{ item.field.time_index_end }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
+    <ExamplesExampleDataTable
+      v-else-if="data"
+      :title="`Resultados de búsqueda (${data.count} totales)`"
+      :rows="(data.data ?? []).map((item) => item.field ?? {})"
+      :columns="[
+        { key: 'id', label: 'ID', badge: true },
+        { key: 'title', label: 'Título' },
+        { key: 'description', label: 'Descripción' },
+        { key: 'frequency', label: 'Frecuencia', badge: true },
+        { key: 'units', label: 'Unidad' },
+        { key: 'time_index_start', label: 'Inicio', align: 'right' },
+        { key: 'time_index_end', label: 'Fin', align: 'right' },
+      ]"
+      search-placeholder="Filtrar series..."
+    />
   </div>
 </template>

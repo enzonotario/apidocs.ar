@@ -128,40 +128,26 @@ watch(currentPage, async (page) => {
       </div>
     </ExamplesExampleToolbar>
 
-    <h3>Calles de {{ selectedLocalidadCensal }}, {{ selectedDepartamento }}, {{ selectedProvincia }}</h3>
-    <table v-if="calles.length">
-      <thead>
-      <tr>
-        <th>Nombre</th>
-        <th>Nomenclatura</th>
-        <th>Categoría</th>
-        <th>Fuente</th>
-        <th>Altura Inicio Izq</th>
-        <th>Altura Inicio Der</th>
-        <th>Altura Fin Izq</th>
-        <th>Altura Fin Der</th>
-        <th>Departamento</th>
-        <th>Provincia</th>
-        <th>Localidad Censal</th>
-      </tr>
-      </thead>
-      <tbody>
-      <tr v-for="c in calles" :key="c.id">
-        <td>{{ c.nombre }}</td>
-        <td>{{ c.nomenclatura }}</td>
-        <td>{{ c.categoria }}</td>
-        <td>{{ c.fuente }}</td>
-        <td>{{ c.altura_inicio_izquierda }}</td>
-        <td>{{ c.altura_inicio_derecha }}</td>
-        <td>{{ c.altura_fin_izquierda }}</td>
-        <td>{{ c.altura_fin_derecha }}</td>
-        <td>{{ c.departamento_nombre }}</td>
-        <td>{{ c.provincia_nombre }}</td>
-        <td>{{ c.localidad_censal_nombre }}</td>
-      </tr>
-      </tbody>
-    </table>
-    <div v-else>No hay calles para la selección actual.</div>
+    <ExamplesExampleDataTable
+      :title="`Calles de ${selectedLocalidadCensal}, ${selectedDepartamento}, ${selectedProvincia}`"
+      :rows="calles"
+      :columns="[
+        { key: 'nombre', label: 'Nombre' },
+        { key: 'nomenclatura', label: 'Nomenclatura' },
+        { key: 'categoria', label: 'Categoría', badge: true },
+        { key: 'fuente', label: 'Fuente', badge: true },
+        { key: 'altura_inicio_izquierda', label: 'Inicio Izq', align: 'right' },
+        { key: 'altura_inicio_derecha', label: 'Inicio Der', align: 'right' },
+        { key: 'altura_fin_izquierda', label: 'Fin Izq', align: 'right' },
+        { key: 'altura_fin_derecha', label: 'Fin Der', align: 'right' },
+        { key: 'departamento_nombre', label: 'Departamento' },
+        { key: 'provincia_nombre', label: 'Provincia' },
+        { key: 'localidad_censal_nombre', label: 'Localidad Censal' },
+      ]"
+      :page-size="25"
+      search-placeholder="Filtrar calles..."
+      empty-message="No hay calles para la selección actual."
+    />
 
     <div v-if="totalPages > 1" class="flex items-center justify-end gap-3">
       <UButton
@@ -185,48 +171,42 @@ watch(currentPage, async (page) => {
       />
     </div>
 
-    <h3>Buscar Direcciones</h3>
-    <div class="flex flex-row items-center gap-2">
-      <UInput
-        v-model="direccionInput"
-        placeholder="Ej: Urquiza 400"
-        class="max-w-sm flex-1"
-        @keyup.enter="fetchDirecciones"
-      />
-      <UButton
-        label="Buscar"
-        icon="i-lucide-search"
-        @click="fetchDirecciones"
-      />
-    </div>
-    <table v-if="direcciones.length">
-      <thead>
-      <tr>
-        <th>Nomenclatura</th>
-        <th>Calle</th>
-        <th>Altura</th>
-        <th>Departamento</th>
-        <th>Provincia</th>
-        <th>Localidad Censal</th>
-        <th>Lat</th>
-        <th>Lon</th>
-        <th>Fuente</th>
-      </tr>
-      </thead>
-      <tbody>
-      <tr v-for="d in direcciones" :key="d.nomenclatura">
-        <td>{{ d.nomenclatura }}</td>
-        <td>{{ d.calle_nombre }}</td>
-        <td>{{ d.altura_valor }}</td>
-        <td>{{ d.departamento_nombre }}</td>
-        <td>{{ d.provincia_nombre }}</td>
-        <td>{{ d.localidad_censal_nombre }}</td>
-        <td>{{ d.ubicacion_lat }}</td>
-        <td>{{ d.ubicacion_lon }}</td>
-        <td>{{ d.fuente }}</td>
-      </tr>
-      </tbody>
-    </table>
-    <div v-else>No hay direcciones para la búsqueda actual.</div>
+    <UCard variant="outline" :ui="{ body: 'p-4 sm:p-5 space-y-3' }">
+      <h3 class="!m-0 text-base font-semibold">
+        Buscar Direcciones
+      </h3>
+      <div class="flex flex-row items-center gap-2">
+        <UInput
+          v-model="direccionInput"
+          placeholder="Ej: Urquiza 400"
+          icon="i-lucide-search"
+          class="max-w-sm flex-1"
+          @keyup.enter="fetchDirecciones"
+        />
+        <UButton
+          label="Buscar"
+          icon="i-lucide-search"
+          @click="fetchDirecciones"
+        />
+      </div>
+    </UCard>
+
+    <ExamplesExampleDataTable
+      title="Direcciones normalizadas"
+      :rows="direcciones"
+      :columns="[
+        { key: 'nomenclatura', label: 'Nomenclatura' },
+        { key: 'calle_nombre', label: 'Calle' },
+        { key: 'altura_valor', label: 'Altura', align: 'right' },
+        { key: 'departamento_nombre', label: 'Departamento' },
+        { key: 'provincia_nombre', label: 'Provincia' },
+        { key: 'localidad_censal_nombre', label: 'Localidad Censal' },
+        { key: 'ubicacion_lat', label: 'Lat', align: 'right', format: (v) => (typeof v === 'number' ? v.toFixed(5) : String(v ?? '—')) },
+        { key: 'ubicacion_lon', label: 'Lon', align: 'right', format: (v) => (typeof v === 'number' ? v.toFixed(5) : String(v ?? '—')) },
+        { key: 'fuente', label: 'Fuente', badge: true },
+      ]"
+      search-placeholder="Filtrar direcciones..."
+      empty-message="No hay direcciones para la búsqueda actual."
+    />
   </div>
 </template>

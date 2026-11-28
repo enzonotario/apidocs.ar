@@ -1,9 +1,9 @@
-<script setup>
-import { onMounted, ref } from 'vue'
+<script setup lang="ts">
+import type { TableColumn } from '~/components/examples/ExampleDataTable.vue'
 
-const data = ref([])
+const data = ref<Record<string, any>[]>([])
 const loading = ref(false)
-const error = ref(null)
+const error = ref<string | null>(null)
 
 async function fetchData() {
   loading.value = true
@@ -13,7 +13,7 @@ async function fetchData() {
     if (!response.ok) throw new Error(`HTTP ${response.status}`)
     data.value = await response.json()
   }
-  catch (err) {
+  catch (err: any) {
     error.value = err.message
   }
   finally {
@@ -21,7 +21,22 @@ async function fetchData() {
   }
 }
 
-const fmt = n => n != null ? new Intl.NumberFormat('es-AR', { maximumFractionDigits: 2 }).format(n) : '-'
+const fmt = (n: any) => (n != null ? new Intl.NumberFormat('es-AR', { maximumFractionDigits: 2 }).format(n) : '—')
+
+const columns: TableColumn[] = [
+  { key: 'ticker', label: 'Ticker', badge: true },
+  { key: 'panel', label: 'Panel' },
+  { key: 'ars_bid', label: 'Bid ARS', align: 'right', format: fmt },
+  { key: 'ars_ask', label: 'Ask ARS', align: 'right', format: fmt },
+  { key: 'usd_bid', label: 'Bid USD', align: 'right', format: fmt },
+  { key: 'usd_ask', label: 'Ask USD', align: 'right', format: fmt },
+  { key: 'bid', label: 'MEP (bid)', align: 'right', format: fmt },
+  { key: 'ask', label: 'MEP (ask)', align: 'right', format: fmt },
+  { key: 'close', label: 'MEP (close)', align: 'right', format: fmt },
+  { key: 'mark', label: 'MEP (mark)', align: 'right', badge: true, format: fmt },
+  { key: 'v_ars', label: 'Vol ARS', align: 'right', format: fmt },
+  { key: 'v_usd', label: 'Vol USD', align: 'right', format: fmt },
+]
 
 onMounted(fetchData)
 </script>
@@ -31,45 +46,14 @@ onMounted(fetchData)
     <ExamplesExampleLoading v-if="loading" />
     <ExamplesExampleError v-else-if="error" :message="error" @retry="fetchData" />
 
-    <div v-else>
-      <h3>Dólar MEP en vivo</h3>
-      <div class="overflow-x-auto">
-        <table>
-          <thead>
-            <tr>
-              <th>Ticker</th>
-              <th>Panel</th>
-              <th>Bid ARS</th>
-              <th>Ask ARS</th>
-              <th>Bid USD</th>
-              <th>Ask USD</th>
-              <th>MEP (bid)</th>
-              <th>MEP (ask)</th>
-              <th>MEP (close)</th>
-              <th>MEP (mark)</th>
-              <th>Vol ARS</th>
-              <th>Vol USD</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="item in data" :key="item.ticker">
-              <td class="font-mono font-semibold">{{ item.ticker }}</td>
-              <td>{{ item.panel }}</td>
-              <td>{{ fmt(item.ars_bid) }}</td>
-              <td>{{ fmt(item.ars_ask) }}</td>
-              <td>{{ fmt(item.usd_bid) }}</td>
-              <td>{{ fmt(item.usd_ask) }}</td>
-              <td>{{ fmt(item.bid) }}</td>
-              <td>{{ fmt(item.ask) }}</td>
-              <td>{{ fmt(item.close) }}</td>
-              <td class="font-semibold">{{ fmt(item.mark) }}</td>
-              <td>{{ fmt(item.v_ars) }}</td>
-              <td>{{ fmt(item.v_usd) }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <ExamplesExampleEmpty v-if="data.length === 0" message="No hay datos disponibles" />
-    </div>
+    <ExamplesExampleDataTable
+      v-else
+      title="Dólar MEP en vivo"
+      :rows="data"
+      :columns="columns"
+      :page-size="15"
+      search-placeholder="Filtrar por ticker o panel..."
+      empty-message="No hay datos disponibles"
+    />
   </div>
 </template>

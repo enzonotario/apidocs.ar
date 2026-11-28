@@ -309,57 +309,65 @@ const truncateText = (text, maxLength = 50) => {
 </script>
 
 <template>
-  <div v-if="isLoading">Cargando datos...</div>
-  <div v-else-if="error">Error al cargar datos: {{ error }}</div>
-  <div v-else>
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-      <div>
-        <h3>Distribución de Convocatorias por Estado</h3>
-        <Pie :data="estadoChartData" :options="pieChartOptions" :height="300" />
+  <div class="space-y-4">
+    <ExamplesExampleLoading v-if="isLoading" />
+    <ExamplesExampleError v-else-if="error" :message="error" />
+    <template v-else>
+      <div v-if="data.length" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <UCard variant="outline" :ui="{ body: 'p-4' }">
+          <h3 class="!mt-0 mb-3 text-sm font-semibold">
+            Distribución por Estado
+          </h3>
+          <Pie :data="estadoChartData" :options="pieChartOptions" :height="260" />
+        </UCard>
+        <UCard variant="outline" :ui="{ body: 'p-4' }">
+          <h3 class="!mt-0 mb-3 text-sm font-semibold">
+            Convocatorias por Mes de Finalización
+          </h3>
+          <Bar :data="fechaFinChartData" :options="chartOptions" :height="260" />
+        </UCard>
       </div>
-      <div>
-        <h3>Convocatorias por Mes de Finalización</h3>
-        <Bar :data="fechaFinChartData" :options="chartOptions" :height="300" />
-      </div>
-    </div>
 
-    <h3>Duración de Convocatorias (en días)</h3>
-    <Bar :data="duracionChartData" :options="chartOptions" :height="300" />
+      <UCard v-if="data.length" variant="outline" :ui="{ body: 'p-4' }">
+        <h3 class="!mt-0 mb-3 text-sm font-semibold">
+          Duración de Convocatorias (en días)
+        </h3>
+        <Bar :data="duracionChartData" :options="chartOptions" :height="260" />
+      </UCard>
 
-    <h3>Listado de Convocatorias</h3>
-    <table>
-      <thead>
-        <tr>
-          <th>Título</th>
-          <th>Estado</th>
-          <th>Fecha Inicio</th>
-          <th>Fecha Fin</th>
-          <th>Duración (días)</th>
-          <th>Documentos</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="(item, index) in data" :key="index">
-          <td>
-            <a :href="item.link" target="_blank" :title="item.titulo">
-              {{ truncateText(item.titulo) }}
-            </a>
-          </td>
-          <td>
-            <span :class="item.estado === 'abierta' ? 'text-green-500' : 'text-red-500'">
-              {{ item.estado || 'No especificado' }}
-            </span>
-          </td>
-          <td>{{ formatDate(item.fecha_inicio) }}</td>
-          <td>{{ formatDate(item.fecha_fin) }}</td>
-          <td>
-            {{ item.fecha_inicio && item.fecha_fin
-              ? Math.round((new Date(item.fecha_fin) - new Date(item.fecha_inicio)) / (1000 * 60 * 60 * 24))
-              : 'N/A' }}
-          </td>
-          <td>{{ item.documentos ? item.documentos.length : 0 }}</td>
-        </tr>
-      </tbody>
-    </table>
+      <ExamplesExampleDataTable
+        title="Listado de Convocatorias"
+        :rows="data"
+        :columns="[
+          { key: 'titulo', label: 'Título' },
+          {
+            key: 'estado',
+            label: 'Estado',
+            badge: true,
+            badgeColor: (v) => (String(v).toLowerCase() === 'abierta' ? 'success' : 'error'),
+            format: (v) => v || 'No especificado',
+          },
+          { key: 'fecha_inicio', label: 'Fecha Inicio', format: (v) => formatDate(v) },
+          { key: 'fecha_fin', label: 'Fecha Fin', format: (v) => formatDate(v) },
+          {
+            key: 'duracion',
+            label: 'Duración (días)',
+            align: 'right',
+            format: (_v, row) => (row.fecha_inicio && row.fecha_fin
+              ? String(Math.round((new Date(row.fecha_fin) - new Date(row.fecha_inicio)) / (1000 * 60 * 60 * 24)))
+              : '—'),
+          },
+          { key: 'documentos', label: 'Documentos', align: 'right', badge: true, format: (v) => String(Array.isArray(v) ? v.length : 0) },
+        ]"
+        search-placeholder="Filtrar convocatorias..."
+      >
+        <template #cell-titulo="{ row }">
+          <a v-if="row.link" :href="row.link" target="_blank" rel="noopener noreferrer" :title="row.titulo" class="underline">
+            {{ truncateText(row.titulo) }}
+          </a>
+          <span v-else>{{ truncateText(row.titulo) }}</span>
+        </template>
+      </ExamplesExampleDataTable>
+    </template>
   </div>
 </template>

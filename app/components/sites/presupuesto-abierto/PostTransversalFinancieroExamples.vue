@@ -162,56 +162,40 @@ const total = computed(() => {
   <div v-if="isLoading">Cargando datos...</div>
   <div v-else-if="error">Error al cargar datos: {{ error }}</div>
   <div v-else>
-    <h3>Análisis Transversal Financiero - Niñez y Adolescencia (2024)</h3>
+    <UCard variant="outline" :ui="{ body: 'p-4 sm:p-5' }">
+      <h3 class="!mt-0 mb-3 text-base font-semibold">
+        Análisis Transversal Financiero - Niñez y Adolescencia (2024)
+      </h3>
+      <div class="w-full max-w-xl">
+        <Bar :data="chartData" :options="chartOptions" :height="300" />
+      </div>
+    </UCard>
 
-    <div class="w-full max-w-xl">
-      <Bar :data="chartData" :options="chartOptions" :height="300" />
-    </div>
-
-    <h3>Datos de Análisis Transversal Financiero</h3>
-    <table>
-      <thead>
-        <tr>
-          <th>Etiqueta ID</th>
-          <th>Etiqueta</th>
-          <th>Crédito Inicial</th>
-          <th>Crédito Vigente</th>
-          <th>Crédito Ejecutado</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="(item, index) in data" :key="index">
-          <td>{{ item.etiqueta_id }}</td>
-          <td>{{ item.etiqueta_desc }}</td>
-          <td>${{ item.credito_inicial_ponderado ? item.credito_inicial_ponderado.toLocaleString('es-AR') : '0' }}</td>
-          <td>${{ item.credito_vigente_ponderado ? item.credito_vigente_ponderado.toLocaleString('es-AR') : '0' }}</td>
-          <td>${{ item.credito_ejecutado_ponderado ? item.credito_ejecutado_ponderado.toLocaleString('es-AR') : '0' }}</td>
-        </tr>
-      </tbody>
-    </table>
-
-    <h3>Porcentajes de Ejecución</h3>
-    <table>
-      <thead>
-        <tr>
-          <th>Etiqueta</th>
-          <th>% Ejecución sobre Crédito Inicial</th>
-          <th>% Ejecución sobre Crédito Vigente</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="(item, index) in data" :key="index">
-          <td>{{ item.etiqueta_desc }}</td>
-          <td>{{ item.credito_inicial_ponderado ? Math.round((item.credito_ejecutado_ponderado / item.credito_inicial_ponderado) * 100) : 0 }}%</td>
-          <td>{{ item.credito_vigente_ponderado ? Math.round((item.credito_ejecutado_ponderado / item.credito_vigente_ponderado) * 100) : 0 }}%</td>
-        </tr>
-      </tbody>
-    </table>
+    <ExamplesExampleDataTable
+      title="Datos de Análisis Transversal Financiero"
+      :rows="data"
+      :columns="[
+        { key: 'etiqueta_id', label: 'Etiqueta ID', badge: true },
+        { key: 'etiqueta_desc', label: 'Etiqueta' },
+        { key: 'credito_inicial_ponderado', label: 'Crédito Inicial', align: 'right', format: (v) => `$${Number(v ?? 0).toLocaleString('es-AR')}` },
+        { key: 'credito_vigente_ponderado', label: 'Crédito Vigente', align: 'right', format: (v) => `$${Number(v ?? 0).toLocaleString('es-AR')}` },
+        { key: 'credito_ejecutado_ponderado', label: 'Crédito Ejecutado', align: 'right', format: (v) => `$${Number(v ?? 0).toLocaleString('es-AR')}` },
+        {
+          key: 'pct_inicial',
+          label: '% s/ Inicial',
+          align: 'right',
+          badge: true,
+          format: (_v, row) => `${row.credito_inicial_ponderado ? Math.round((row.credito_ejecutado_ponderado / row.credito_inicial_ponderado) * 100) : 0}%`,
+        },
+        {
+          key: 'pct_vigente',
+          label: '% s/ Vigente',
+          align: 'right',
+          badge: true,
+          format: (_v, row) => `${row.credito_vigente_ponderado ? Math.round((row.credito_ejecutado_ponderado / row.credito_vigente_ponderado) * 100) : 0}%`,
+        },
+      ]"
+      search-placeholder="Filtrar etiquetas..."
+    />
   </div>
 </template>
-
-<style scoped>
-.total {
-  background-color: rgba(0, 0, 0, 0.05);
-}
-</style>

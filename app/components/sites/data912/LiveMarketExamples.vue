@@ -1,14 +1,13 @@
-<script setup>
-import { computed, onMounted, ref } from 'vue'
+<script setup lang="ts">
+import type { TableColumn } from '~/components/examples/ExampleDataTable.vue'
 
-const props = defineProps({
-  url: { type: String, required: true },
-})
+const props = defineProps<{
+  url: string
+}>()
 
-const data = ref([])
+const data = ref<Record<string, any>[]>([])
 const loading = ref(false)
-const error = ref(null)
-const filterText = ref('')
+const error = ref<string | null>(null)
 
 async function fetchData() {
   loading.value = true
@@ -18,7 +17,7 @@ async function fetchData() {
     if (!response.ok) throw new Error(`HTTP ${response.status}`)
     data.value = await response.json()
   }
-  catch (err) {
+  catch (err: any) {
     error.value = err.message
   }
   finally {
@@ -26,14 +25,27 @@ async function fetchData() {
   }
 }
 
-const filteredData = computed(() => {
-  if (!filterText.value) return data.value
-  const q = filterText.value.toLowerCase()
-  return data.value.filter(item => item.symbol?.toLowerCase().includes(q))
-})
+const fmt = (n: any) => (n != null ? new Intl.NumberFormat('es-AR', { maximumFractionDigits: 2 }).format(n) : '—')
+const fmtPct = (n: any) => (n != null ? `${(Number(n) * 100).toFixed(2)}%` : '—')
 
-const fmt = n => n != null ? new Intl.NumberFormat('es-AR', { maximumFractionDigits: 2 }).format(n) : '-'
-const fmtPct = n => n != null ? `${(n * 100).toFixed(2)}%` : '-'
+const columns: TableColumn[] = [
+  { key: 'symbol', label: 'Símbolo', badge: true },
+  { key: 'c', label: 'Precio', align: 'right', format: fmt },
+  { key: 'px_bid', label: 'Bid', align: 'right', format: fmt },
+  { key: 'px_ask', label: 'Ask', align: 'right', format: fmt },
+  { key: 'q_bid', label: 'Cant. Bid', align: 'right', format: fmt },
+  { key: 'q_ask', label: 'Cant. Ask', align: 'right', format: fmt },
+  { key: 'v', label: 'Volumen', align: 'right', format: fmt },
+  { key: 'q_op', label: 'Operaciones', align: 'right', format: fmt },
+  {
+    key: 'pct_change',
+    label: '% Cambio',
+    align: 'right',
+    badge: true,
+    badgeColor: (v: number) => (v > 0 ? 'success' : v < 0 ? 'error' : 'neutral'),
+    format: fmtPct,
+  },
+]
 
 onMounted(fetchData)
 </script>
@@ -43,55 +55,13 @@ onMounted(fetchData)
     <ExamplesExampleLoading v-if="loading" />
     <ExamplesExampleError v-else-if="error" :message="error" @retry="fetchData" />
 
-    <div v-else>
-      <ExamplesExampleToolbar>
-        <UInput
-          v-model="filterText"
-          icon="i-lucide-search"
-          placeholder="Filtrar por símbolo..."
-          class="w-full"
-        />
-      </ExamplesExampleToolbar>
-
-      <div class="overflow-x-auto">
-        <table>
-          <thead>
-            <tr>
-              <th>Símbolo</th>
-              <th>Precio</th>
-              <th>Bid</th>
-              <th>Ask</th>
-              <th>Cant. Bid</th>
-              <th>Cant. Ask</th>
-              <th>Volumen</th>
-              <th>Operaciones</th>
-              <th>% Cambio</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="item in filteredData" :key="item.symbol">
-              <td class="font-mono font-semibold">{{ item.symbol }}</td>
-              <td class="font-semibold">{{ fmt(item.c) }}</td>
-              <td>{{ fmt(item.px_bid) }}</td>
-              <td>{{ fmt(item.px_ask) }}</td>
-              <td>{{ fmt(item.q_bid) }}</td>
-              <td>{{ fmt(item.q_ask) }}</td>
-              <td>{{ fmt(item.v) }}</td>
-              <td>{{ fmt(item.q_op) }}</td>
-              <td>
-                <UBadge
-                  :color="item.pct_change > 0 ? 'success' : item.pct_change < 0 ? 'error' : 'neutral'"
-                  variant="subtle"
-                >
-                  {{ fmtPct(item.pct_change) }}
-                </UBadge>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <ExamplesExampleEmpty v-if="filteredData.length === 0" />
-    </div>
+    <ExamplesExampleDataTable
+      v-else
+      title="Cotizaciones en vivo"
+      :rows="data"
+      :columns="columns"
+      :page-size="15"
+      search-placeholder="Filtrar por símbolo..."
+    />
   </div>
 </template>

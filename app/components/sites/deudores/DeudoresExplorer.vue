@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { TableColumn } from '~/components/examples/ExampleDataTable.vue'
+
 const props = defineProps<{
   mode: 'actual' | 'historicas' | 'cheques'
 }>()
@@ -9,9 +11,18 @@ const PRESETS = [
   { label: 'MercadoLibre', cuit: '30703088534' },
 ]
 
+const SITUACION_LABELS: Record<number, string> = {
+  1: '1 — Normal',
+  2: '2 — Seguimiento',
+  3: '3 — Con problemas',
+  4: '4 — Alto riesgo',
+  5: '5 — Irrecuperable',
+}
+
 const identificacion = ref(PRESETS[0]!.cuit)
 const loading = ref(false)
 const error = ref<string | null>(null)
+const noChequesFound = ref(false)
 const data = ref<any>(null)
 
 const endpointUrl = computed(() => {
@@ -26,11 +37,16 @@ async function fetchData() {
   if (!clean) return
   loading.value = true
   error.value = null
+  noChequesFound.value = false
   data.value = null
   try {
     const res = await fetch(endpointUrl.value)
     const json = await res.json()
     if (!res.ok) {
+      if (res.status === 404 && props.mode === 'cheques') {
+        noChequesFound.value = true
+        return
+      }
       throw new Error(json.errorMessages?.join(', ') || `No se encontraron datos (HTTP ${res.status})`)
     }
     data.value = json.results
@@ -52,6 +68,11 @@ function situacionColor(sit: number) {
   if (sit <= 1) return 'success' as const
   if (sit === 2) return 'warning' as const
   return 'error' as const
+}
+
+function formatPeriodo(p: string | number) {
+  const s = String(p ?? '')
+  return s.length === 6 ? `${s.slice(0, 4)}-${s.slice(4)}` : s || '—'
 }
 
 const flatDeudaRows = computed(() => {
@@ -80,7 +101,7 @@ const flatChequeRows = computed(() => {
 const historicoChart = computed(() => {
   const periodos = [...(data.value?.periodos ?? [])].reverse()
   return {
-    labels: periodos.map((p: any) => String(p.periodo)),
+    labels: periodos.map((p: any) => formatPeriodo(p.periodo)),
     values: periodos.map((p: any) =>
       (p.entidades ?? []).reduce((sum: number, e: any) => sum + Number(e.monto || 0), 0),
     ),
@@ -104,35 +125,44 @@ const stats = computed(() => {
   const worstSit = latestEntities.reduce((m: number, e: any) => Math.max(m, Number(e.situacion || 0)), 0)
   return [
     { label: 'Denominación', value: data.value.denominacion || '—', icon: 'i-lucide-building-2' },
-    { label: 'Monto último período (en miles)', value: `$${totalMonto.toLocaleString('es-AR')}`, hint: latest?.periodo ? `Período ${latest.periodo}` : undefined, icon: 'i-lucide-banknote' },
+    { label: 'Monto último período (miles $)', value: `$${totalMonto.toLocaleString('es-AR')}`, hint: latest?.periodo ? `Período ${formatPeriodo(latest.periodo)}` : undefined, icon: 'i-lucide-banknote' },
     {
       label: 'Entidades / Situación',
       value: `${latestEntities.length} entidades`,
-      badge: worstSit ? `Sit. ${worstSit}` : undefined,
+      badge: worstSit ? (SITUACION_LABELS[worstSit] ?? `Sit. ${worstSit}`) : undefined,
       badgeColor: situacionColor(worstSit),
     },
   ]
 })
 
-const deudaColumns = computed(() => {
-  const base = [
-    { key: 'periodo', label: 'Período', badge: true },
+const deudaColumns = computed<TableColumn[]>(() => {
+  const base: TableColumn[] = [
+    { key: 'periodo', label: 'Período', badge: true, format: (v: any) => formatPeriodo(v) },
     { key: 'entidad', label: 'Entidad' },
-    { key: 'situacion', label: 'Situación', badge: true, badgeColor: (v: number) => situacionColor(Number(v)) },
-    { key: 'monto', label: 'Monto (miles $)', align: 'right' as const, format: (v: number) => Number(v ?? 0).toLocaleString('es-AR') },
+    {
+      key: 'situacion',
+      label: 'Situación',
+      badge: true,
+      badgeColor: (v: number) => situacionColor(Number(v)),
+      format: (v: number) => SITUACION_LABELS[Number(v)] ?? `Sit. ${v}`,
+    },
+    { key: 'monto', label: 'Monto (miles $)', align: 'right', format: (v: number) => `$${Number(v ?? 0).toLocaleString('es-AR')}` },
   ]
   if (props.mode === 'actual') {
-    base.push({ key: 'diasAtrasoPago', label: 'Días atraso', align: 'right' as const, format: (v: number) => String(v ?? 0) })
+    base.push(
+      { key: 'diasAtrasoPago', label: 'Días atraso', align: 'right', format: (v: number) => String(v ?? 0) },
+      { key: 'fechaSit1', label: 'Fecha Sit. 1', align: 'right' },
+    )
   }
   return base
 })
 
-const chequeColumns = [
+const chequeColumns: TableColumn[] = [
   { key: 'causal', label: 'Causal', badge: true },
   { key: 'entidad', label: 'Entidad' },
   { key: 'nroCheque', label: 'N° Cheque' },
   { key: 'fechaRechazo', label: 'Fecha rechazo' },
-  { key: 'monto', label: 'Monto ($)', align: 'right' as const, format: (v: number) => `$${Number(v ?? 0).toLocaleString('es-AR')}` },
+  { key: 'monto', label: 'Monto ($)', align: 'right', format: (v: number) => `$${Number(v ?? 0).toLocaleString('es-AR')}` },
   { key: 'estadoMulta', label: 'Multa', badge: true },
 ]
 
@@ -167,6 +197,14 @@ onMounted(fetchData)
     </UCard>
 
     <ExamplesExampleLoading v-if="loading" />
+    <UAlert
+      v-else-if="noChequesFound"
+      color="success"
+      variant="subtle"
+      icon="i-lucide-check-circle-2"
+      title="Sin cheques rechazados registrados"
+      :description="`El CUIT ${identificacion} no registra cheques rechazados en la Central de Deudores del BCRA (HTTP 404).`"
+    />
     <ExamplesExampleError v-else-if="error" :message="error" @retry="fetchData" />
 
     <template v-else-if="data">

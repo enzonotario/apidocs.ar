@@ -177,32 +177,20 @@ const chartDataLocalidades = computed(() => ({
       <Scatter :data="chartDataLocalidades" :options="chartOptionsLocalidades" :plugins="[ChartDataLabels, zoomPlugin]" :width="500" :height="400"/>
     </UCard>
 
-    <h3>Localidades Censales</h3>
-    <table>
-      <thead>
-      <tr>
-        <th>Nombre</th>
-        <th>Categoría</th>
-        <th>Fuente</th>
-        <th>Latitud</th>
-        <th>Longitud</th>
-        <th>Departamento</th>
-        <th>Municipio</th>
-        <th>Provincia</th>
-      </tr>
-      </thead>
-      <tbody>
-      <tr v-for="loc in localidadesCensales" :key="loc.id">
-        <td>{{ loc.nombre }}</td>
-        <td>{{ loc.categoria }}</td>
-        <td>{{ loc.fuente }}</td>
-        <td>{{ loc.centroide_lat?.toFixed(4) }}</td>
-        <td>{{ loc.centroide_lon?.toFixed(4) }}</td>
-        <td>{{ loc.departamento_nombre }}</td>
-        <td>{{ loc.municipio_nombre }}</td>
-        <td>{{ loc.provincia_nombre }}</td>
-      </tr>
-      </tbody>
-    </table>
+    <ExamplesExampleDataTable
+      title="Localidades Censales"
+      :rows="localidadesCensales"
+      :columns="[
+        { key: 'nombre', label: 'Nombre' },
+        { key: 'categoria', label: 'Categoría', badge: true },
+        { key: 'fuente', label: 'Fuente', badge: true },
+        { key: 'centroide_lat', label: 'Latitud', align: 'right', format: (v) => (typeof v === 'number' ? v.toFixed(4) : '—') },
+        { key: 'centroide_lon', label: 'Longitud', align: 'right', format: (v) => (typeof v === 'number' ? v.toFixed(4) : '—') },
+        { key: 'departamento_nombre', label: 'Departamento' },
+        { key: 'municipio_nombre', label: 'Municipio' },
+        { key: 'provincia_nombre', label: 'Provincia' },
+      ]"
+      search-placeholder="Filtrar localidades censales..."
+    />
   </div>
 </template>

@@ -255,40 +255,39 @@ const getEjecucionPorcentaje = (programado, ejecutado) => {
 </script>
 
 <template>
-  <div v-if="isLoading">Cargando datos...</div>
-  <div v-else-if="error">Error al cargar datos: {{ error }}</div>
-  <div v-else>
-    <h3>Programación y Ejecución Física por Programa (Primer Trimestre 2025)</h3>
-    <Line :data="chartData" :options="chartOptions" :height="300" />
+  <div class="space-y-4">
+    <ExamplesExampleLoading v-if="isLoading" />
+    <ExamplesExampleError v-else-if="error" :message="error" />
+    <template v-else>
+      <UCard variant="outline" :ui="{ body: 'p-4 sm:p-5' }">
+        <h3 class="!mt-0 mb-3 text-base font-semibold">
+          Programación y Ejecución Física por Programa (Primer Trimestre 2025)
+        </h3>
+        <Line :data="chartData" :options="chartOptions" :height="300" />
+      </UCard>
 
-    <h3>Datos de Programación y Ejecución Física</h3>
-    <table>
-      <thead>
-        <tr>
-          <th>Ejercicio</th>
-          <th>Trimestre</th>
-          <th>Jurisdicción</th>
-          <th>Programa</th>
-          <th>Medición Física</th>
-          <th>Unidad de Medida</th>
-          <th>Programado</th>
-          <th>Ejecutado</th>
-          <th>% Ejecución</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="(item, index) in data" :key="index">
-          <td>{{ item.ejercicio_presupuestario }}</td>
-          <td>{{ item.trimestre }}</td>
-          <td>{{ item.jurisdiccion_desc }}</td>
-          <td>{{ item.programa_desc }}</td>
-          <td>{{ item.medicion_fisica_desc }}</td>
-          <td>{{ item.unidad_medida_desc }}</td>
-          <td>{{ item.programacion_inicial_ajustada }}</td>
-          <td>{{ item.ejecutado_vigente_trim }}</td>
-          <td>{{ getEjecucionPorcentaje(item.programacion_inicial_ajustada, item.ejecutado_vigente_trim) }}%</td>
-        </tr>
-      </tbody>
-    </table>
+      <ExamplesExampleDataTable
+        title="Datos de Programación y Ejecución Física"
+        :rows="data"
+        :columns="[
+          { key: 'ejercicio_presupuestario', label: 'Ejercicio', badge: true },
+          { key: 'trimestre', label: 'Trim.', align: 'right' },
+          { key: 'jurisdiccion_desc', label: 'Jurisdicción' },
+          { key: 'programa_desc', label: 'Programa' },
+          { key: 'medicion_fisica_desc', label: 'Medición Física' },
+          { key: 'unidad_medida_desc', label: 'Unidad' },
+          { key: 'programacion_inicial_ajustada', label: 'Programado', align: 'right', format: (v) => Number(v ?? 0).toLocaleString('es-AR') },
+          { key: 'ejecutado_vigente_trim', label: 'Ejecutado', align: 'right', format: (v) => Number(v ?? 0).toLocaleString('es-AR') },
+          {
+            key: 'pct_ejecucion',
+            label: '% Ejecución',
+            align: 'right',
+            badge: true,
+            format: (_v, row) => `${getEjecucionPorcentaje(row.programacion_inicial_ajustada, row.ejecutado_vigente_trim)}%`,
+          },
+        ]"
+        search-placeholder="Filtrar por jurisdicción o programa..."
+      />
+    </template>
   </div>
 </template>

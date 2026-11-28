@@ -1,20 +1,22 @@
-<script setup>
+<script setup lang="ts">
+import type { TableColumn } from '~/components/examples/ExampleDataTable.vue'
 import { Chart as ChartJS, CategoryScale, Legend, LinearScale, LineElement, PointElement, Title, Tooltip } from 'chart.js'
-import { computed, onMounted, ref } from 'vue'
 import { Line } from 'vue-chartjs'
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend)
 
-const props = defineProps({
-  urlBase: { type: String, required: true },
-  defaultTicker: { type: String, default: 'GGAL' },
+const props = withDefaults(defineProps<{
+  urlBase: string
+  defaultTicker?: string
+}>(), {
+  defaultTicker: 'GGAL',
 })
 
 const { isDark } = useColorTheme()
 const ticker = ref(props.defaultTicker)
-const data = ref([])
+const data = ref<Record<string, any>[]>([])
 const loading = ref(false)
-const error = ref(null)
+const error = ref<string | null>(null)
 const timeRange = ref('all')
 
 async function fetchData() {
@@ -26,7 +28,7 @@ async function fetchData() {
     if (!response.ok) throw new Error(`HTTP ${response.status}`)
     data.value = await response.json()
   }
-  catch (err) {
+  catch (err: any) {
     error.value = err.message
     data.value = []
   }
@@ -37,13 +39,15 @@ async function fetchData() {
 
 const filteredData = computed(() => {
   if (!data.value.length) return []
-  const sorted = [...data.value].sort((a, b) => new Date(a.date) - new Date(b.date))
+  const sorted = [...data.value].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
   if (timeRange.value === 'all') return sorted
   const now = new Date()
   const years = timeRange.value === '1year' ? 1 : 5
   const cutoff = new Date(now.getFullYear() - years, now.getMonth(), now.getDate())
   return sorted.filter(item => new Date(item.date) >= cutoff)
 })
+
+const tableRows = computed(() => [...filteredData.value].reverse())
 
 const chartData = computed(() => {
   if (!filteredData.value.length) return null
@@ -67,11 +71,11 @@ const chartOptions = {
   responsive: true,
   maintainAspectRatio: false,
   plugins: {
-    legend: { position: 'top' },
+    legend: { position: 'top' as const },
     title: { display: false },
     tooltip: {
       callbacks: {
-        label: ctx => `${ctx.dataset.label}: ${new Intl.NumberFormat('es-AR', { maximumFractionDigits: 2 }).format(ctx.parsed.y)}`,
+        label: (ctx: any) => `${ctx.dataset.label}: ${new Intl.NumberFormat('es-AR', { maximumFractionDigits: 2 }).format(ctx.parsed.y)}`,
       },
     },
   },
@@ -79,15 +83,33 @@ const chartOptions = {
     y: {
       beginAtZero: false,
       ticks: {
-        callback: v => new Intl.NumberFormat('es-AR', { notation: 'compact', maximumFractionDigits: 1 }).format(v),
+        callback: (v: any) => new Intl.NumberFormat('es-AR', { notation: 'compact', maximumFractionDigits: 1 }).format(v),
       },
     },
     x: { title: { display: true, text: 'Fecha' } },
   },
 }
 
-const fmt = n => n != null ? new Intl.NumberFormat('es-AR', { maximumFractionDigits: 2 }).format(n) : '-'
-const fmtPct = n => n != null ? `${(n * 100).toFixed(2)}%` : '-'
+const fmt = (n: any) => (n != null ? new Intl.NumberFormat('es-AR', { maximumFractionDigits: 2 }).format(n) : '—')
+const fmtPct = (n: any) => (n != null ? `${(Number(n) * 100).toFixed(2)}%` : '—')
+
+const columns: TableColumn[] = [
+  { key: 'date', label: 'Fecha', format: (v: string) => new Date(v).toLocaleDateString('es-AR') },
+  { key: 'o', label: 'Apertura', align: 'right', format: fmt },
+  { key: 'h', label: 'Máximo', align: 'right', format: fmt },
+  { key: 'l', label: 'Mínimo', align: 'right', format: fmt },
+  { key: 'c', label: 'Cierre', align: 'right', format: fmt },
+  { key: 'v', label: 'Volumen', align: 'right', format: fmt },
+  {
+    key: 'dr',
+    label: 'Ret. Diario',
+    align: 'right',
+    badge: true,
+    badgeColor: (v: number) => (v > 0 ? 'success' : v < 0 ? 'error' : 'neutral'),
+    format: fmtPct,
+  },
+  { key: 'sa', label: 'Ret. Ajust.', align: 'right', format: fmtPct },
+]
 
 onMounted(fetchData)
 </script>
@@ -135,52 +157,13 @@ onMounted(fetchData)
         </div>
       </UCard>
 
-      <div class="space-y-2">
-        <div class="flex items-center justify-between">
-          <h3 class="!m-0 text-base font-semibold">
-            Datos Históricos OHLCV — {{ ticker.toUpperCase() }}
-          </h3>
-          <UBadge color="neutral" variant="subtle">
-            {{ filteredData.length }} registros
-          </UBadge>
-        </div>
-
-        <div class="max-h-96 overflow-y-auto rounded-lg border border-default">
-          <table>
-            <thead>
-              <tr>
-                <th>Fecha</th>
-                <th>Apertura</th>
-                <th>Máximo</th>
-                <th>Mínimo</th>
-                <th>Cierre</th>
-                <th>Volumen</th>
-                <th>Ret. Diario</th>
-                <th>Ret. Ajust.</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="item in [...filteredData].reverse()" :key="item.date">
-                <td>{{ new Date(item.date).toLocaleDateString('es-AR') }}</td>
-                <td>{{ fmt(item.o) }}</td>
-                <td>{{ fmt(item.h) }}</td>
-                <td>{{ fmt(item.l) }}</td>
-                <td class="font-semibold">{{ fmt(item.c) }}</td>
-                <td>{{ fmt(item.v) }}</td>
-                <td>
-                  <UBadge
-                    :color="item.dr > 0 ? 'success' : item.dr < 0 ? 'error' : 'neutral'"
-                    variant="subtle"
-                  >
-                    {{ fmtPct(item.dr) }}
-                  </UBadge>
-                </td>
-                <td>{{ fmtPct(item.sa) }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <ExamplesExampleDataTable
+        :title="`Datos Históricos OHLCV — ${ticker.toUpperCase()}`"
+        :rows="tableRows"
+        :columns="columns"
+        :page-size="15"
+        search-placeholder="Filtrar por fecha..."
+      />
     </div>
 
     <ExamplesExampleEmpty v-else message="Ingresá un ticker y hacé click en Buscar" />

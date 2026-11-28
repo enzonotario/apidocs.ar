@@ -30,6 +30,8 @@ const IolExplorer = defineAsyncComponent(() => import('~/components/sites/iol/Io
 
 const fmtArs = (v: any) => (v != null && v !== '' ? `$${Number(v).toLocaleString('es-AR')}` : '—')
 const fmtPct = (v: any) => (v != null && v !== '' ? `${Number(v).toLocaleString('es-AR', { maximumFractionDigits: 2 })}%` : '—')
+const fmtMeses = (v: any) => (v != null && v !== '' ? `${Number(v).toLocaleString('es-AR')} meses` : '—')
+const fmtDias = (v: any) => (v != null && v !== '' ? `${Number(v).toLocaleString('es-AR')} días` : '—')
 
 export const siteExtensions: Record<string, SiteExtensions> = {
   'cheques.bcra': {
@@ -89,9 +91,10 @@ export const siteExtensions: Record<string, SiteExtensions> = {
           metricSuffix: '%',
           columns: [
             { key: 'descripcionEntidad', label: 'Entidad' },
-            { key: 'denominacion', label: 'Moneda', badge: true },
+            { key: 'nombreCorto', label: 'Producto' },
+            { key: 'denominacion', label: 'Moneda', badge: true, format: (v: any) => v || 'Pesos' },
             { key: 'canalConstitucion', label: 'Canal' },
-            { key: 'plazoMinimoInvertirDias', label: 'Plazo mín. (días)', align: 'right' },
+            { key: 'plazoMinimoInvertirDias', label: 'Plazo mín.', align: 'right', format: fmtDias },
             { key: 'montoMinimoInvertir', label: 'Monto mín.', align: 'right', format: fmtArs },
             { key: 'tasaEfectivaAnualMinima', label: 'TEA mín.', align: 'right', badge: true, format: fmtPct },
           ],
@@ -108,7 +111,10 @@ export const siteExtensions: Record<string, SiteExtensions> = {
           columns: [
             { key: 'descripcionEntidad', label: 'Entidad' },
             { key: 'nombreCorto', label: 'Producto' },
+            { key: 'denominacion', label: 'Moneda', badge: true },
             { key: 'tipoTasa', label: 'Tipo tasa', badge: true },
+            { key: 'plazoMaximoOtorgable', label: 'Plazo máx.', align: 'right', format: fmtMeses },
+            { key: 'relacionMontoTasacion', label: 'Financ.', align: 'right', format: fmtPct },
             { key: 'tasaEfectivaAnualMaxima', label: 'TEA máx.', align: 'right', format: fmtPct },
             { key: 'costoFinancieroEfectivoTotalMaximo', label: 'CFT máx.', align: 'right', format: fmtPct },
             { key: 'montoMaximoOtorgable', label: 'Monto máx.', align: 'right', format: fmtArs },
@@ -126,7 +132,9 @@ export const siteExtensions: Record<string, SiteExtensions> = {
           columns: [
             { key: 'descripcionEntidad', label: 'Entidad' },
             { key: 'nombreCorto', label: 'Producto' },
+            { key: 'denominacion', label: 'Moneda', badge: true },
             { key: 'tipoTasa', label: 'Tipo tasa', badge: true },
+            { key: 'plazoMaximoOtorgable', label: 'Plazo máx.', align: 'right', format: fmtMeses },
             { key: 'tasaEfectivaAnualMaxima', label: 'TEA máx.', align: 'right', format: fmtPct },
             { key: 'costoFinancieroEfectivoTotalMaximo', label: 'CFT máx.', align: 'right', format: fmtPct },
             { key: 'montoMaximoOtorgable', label: 'Monto máx.', align: 'right', format: fmtArs },
@@ -144,7 +152,9 @@ export const siteExtensions: Record<string, SiteExtensions> = {
           columns: [
             { key: 'descripcionEntidad', label: 'Entidad' },
             { key: 'nombreCorto', label: 'Producto' },
+            { key: 'denominacion', label: 'Moneda', badge: true },
             { key: 'tipoTasa', label: 'Tipo tasa', badge: true },
+            { key: 'plazoMaximoOtorgable', label: 'Plazo máx.', align: 'right', format: fmtMeses },
             { key: 'tasaEfectivaAnualMaxima', label: 'TEA máx.', align: 'right', format: fmtPct },
             { key: 'costoFinancieroEfectivoTotalMaximo', label: 'CFT máx.', align: 'right', format: fmtPct },
             { key: 'montoMaximoOtorgable', label: 'Monto máx.', align: 'right', format: fmtArs },
@@ -166,6 +176,7 @@ export const siteExtensions: Record<string, SiteExtensions> = {
             { key: 'comisionMaximaAdministracionMantenimiento', label: 'Mantenimiento', align: 'right', format: fmtArs },
             { key: 'comisionMaximaRenovacion', label: 'Renovación', align: 'right', format: fmtArs },
             { key: 'tasaEfectivaAnualMaximaFinanciacion', label: 'TEA financ.', align: 'right', format: fmtPct },
+            { key: 'ingresoMinimoMensual', label: 'Ingreso mín.', align: 'right', format: fmtArs },
           ],
         },
       },
@@ -390,6 +401,7 @@ export const siteExtensions: Record<string, SiteExtensions> = {
           columns: [
             { key: 'provincia_nombre', label: 'Provincia', badge: true },
             { key: 'departamento_nombre', label: 'Departamento' },
+            { key: 'municipio_nombre', label: 'Municipio' },
             { key: 'lat', label: 'Lat', align: 'right' },
             { key: 'lon', label: 'Lon', align: 'right' },
           ],

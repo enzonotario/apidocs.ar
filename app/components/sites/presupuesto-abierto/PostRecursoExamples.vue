@@ -172,48 +172,35 @@ const totalRecursos = computed(() => {
 <template>
   <div v-if="isLoading">Cargando datos...</div>
   <div v-else-if="error">Error al cargar datos: {{ error }}</div>
-  <div v-else>
-    <h3>Distribución de Recursos por Tipo (2025)</h3>
+  <div v-else class="space-y-4">
+    <UCard variant="outline" :ui="{ body: 'p-4 sm:p-5' }">
+      <h3 class="!mt-0 mb-3 text-base font-semibold">
+        Distribución de Recursos por Tipo (2025)
+      </h3>
+      <div class="w-full max-w-3xl">
+        <Bar :data="chartData" :options="chartOptions" :height="300" />
+      </div>
+    </UCard>
 
-    <div class="w-full max-w-3xl">
-      <Bar :data="chartData" :options="chartOptions" :height="300" />
-    </div>
-
-    <h3>Datos de Recursos</h3>
-    <table>
-      <thead>
-        <tr>
-          <th>Tipo</th>
-          <th>Clase</th>
-          <th>Concepto</th>
-          <th>Subconcepto</th>
-          <th>Recurso Vigente</th>
-          <th>Recurso Percibido</th>
-          <th>% del Total</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="(item, index) in data" :key="index">
-          <td>{{ item.tipo_desc }}</td>
-          <td>{{ item.clase_desc }}</td>
-          <td>{{ item.concepto_desc }}</td>
-          <td>{{ item.subconcepto_desc }}</td>
-          <td>${{ item.recurso_vigente ? item.recurso_vigente.toLocaleString('es-AR') : '0' }}</td>
-          <td>${{ item.recurso_ingresado_percibido ? item.recurso_ingresado_percibido.toLocaleString('es-AR') : '0' }}</td>
-          <td>{{ Math.round((item.recurso_ingresado_percibido / totalRecursos) * 100) }}%</td>
-        </tr>
-        <tr class="total">
-          <td colspan="5"><strong>Total</strong></td>
-          <td><strong>${{ totalRecursos.toLocaleString('es-AR') }}</strong></td>
-          <td><strong>100%</strong></td>
-        </tr>
-      </tbody>
-    </table>
+    <ExamplesExampleDataTable
+      :title="`Datos de Recursos (Total percibido: $${totalRecursos.toLocaleString('es-AR')})`"
+      :rows="data"
+      :columns="[
+        { key: 'tipo_desc', label: 'Tipo', badge: true },
+        { key: 'clase_desc', label: 'Clase' },
+        { key: 'concepto_desc', label: 'Concepto' },
+        { key: 'subconcepto_desc', label: 'Subconcepto' },
+        { key: 'recurso_vigente', label: 'Recurso Vigente', align: 'right', format: (v) => `$${Number(v ?? 0).toLocaleString('es-AR')}` },
+        { key: 'recurso_ingresado_percibido', label: 'Recurso Percibido', align: 'right', format: (v) => `$${Number(v ?? 0).toLocaleString('es-AR')}` },
+        {
+          key: 'pct_total',
+          label: '% del Total',
+          align: 'right',
+          badge: true,
+          format: (_v, row) => (totalRecursos ? `${Math.round((Number(row.recurso_ingresado_percibido || 0) / totalRecursos) * 100)}%` : '0%'),
+        },
+      ]"
+      search-placeholder="Filtrar recursos..."
+    />
   </div>
 </template>
-
-<style scoped>
-.total {
-  background-color: rgba(0, 0, 0, 0.05);
-}
-</style>

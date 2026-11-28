@@ -112,32 +112,35 @@ const chartOptions = computed(() => {
 </script>
 
 <template>
-  <div v-if="isLoading">Cargando datos...</div>
-  <div v-else-if="error">Error al cargar datos: {{ error }}</div>
-  <div v-else>
-    <div class="w-full max-w-4xl">
-      <h3>Cantidad de Documentos por Trámite</h3>
-      <Bar :data="documentosChartData" :options="chartOptions" :height="300" />
-    </div>
+  <div class="space-y-4">
+    <ExamplesExampleLoading v-if="isLoading" />
+    <ExamplesExampleError v-else-if="error" :message="error" />
+    <template v-else>
+      <UCard v-if="data.length" variant="outline" :ui="{ body: 'p-4 sm:p-5' }">
+        <h3 class="!mt-0 mb-3 text-base font-semibold">
+          Cantidad de Documentos por Trámite
+        </h3>
+        <Bar :data="documentosChartData" :options="chartOptions" :height="260" />
+      </UCard>
 
-    <h3>Listado de Trámites</h3>
-    <table>
-      <thead>
-        <tr>
-          <th>Título</th>
-          <th>Bajada</th>
-          <th>Cantidad de Documentos</th>
-          <th>URL</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="(item, index) in data" :key="index">
-          <td>{{ item.titulo }}</td>
-          <td>{{ item.bajada }}</td>
-          <td>{{ item.documentos ? item.documentos.length : 0 }}</td>
-          <td><a :href="item.url" target="_blank">{{ item.url }}</a></td>
-        </tr>
-      </tbody>
-    </table>
+      <ExamplesExampleDataTable
+        title="Listado de Trámites"
+        :rows="data"
+        :columns="[
+          { key: 'titulo', label: 'Título' },
+          { key: 'bajada', label: 'Bajada' },
+          { key: 'documentos', label: 'Documentos', align: 'right', badge: true, format: (v) => String(Array.isArray(v) ? v.length : 0) },
+          { key: 'url', label: 'URL' },
+        ]"
+        search-placeholder="Filtrar trámites..."
+      >
+        <template #cell-url="{ value }">
+          <a v-if="value" :href="value" target="_blank" rel="noopener noreferrer" class="text-xs underline">
+            Ver trámite
+          </a>
+          <span v-else>—</span>
+        </template>
+      </ExamplesExampleDataTable>
+    </template>
   </div>
 </template>

@@ -12,6 +12,7 @@ const props = defineProps<{
 const loading = ref(true)
 const error = ref<string | null>(null)
 const items = ref<Record<string, any>[]>([])
+const totalCount = ref<number>(0)
 const rootEndpoints = ref<{ name: string, url: string }[]>([])
 
 async function fetchData() {
@@ -23,7 +24,8 @@ async function fetchData() {
   error.value = null
   try {
     const path = props.resource === 'root' ? '' : `${props.resource}/`
-    const res = await fetch(`https://www.cultura.gob.ar/api/v2.0/${path}?format=json`)
+    const query = props.resource === 'root' ? '?format=json' : '?format=json&limit=50'
+    const res = await fetch(`https://www.cultura.gob.ar/api/v2.0/${path}${query}`)
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     const json = await res.json()
     if (props.resource === 'root') {
@@ -34,6 +36,7 @@ async function fetchData() {
     }
     else {
       items.value = json.results ?? []
+      totalCount.value = typeof json.count === 'number' ? json.count : items.value.length
     }
   }
   catch (err: any) {
@@ -60,7 +63,8 @@ const groupedChart = computed(() => {
 })
 
 const stats = computed(() => [
-  { label: 'Total en esta página', value: items.value.length.toLocaleString('es-AR'), icon: 'i-lucide-landmark' },
+  { label: 'Total en la API', value: totalCount.value.toLocaleString('es-AR'), icon: 'i-lucide-database' },
+  { label: 'Cargados en muestra', value: items.value.length.toLocaleString('es-AR'), icon: 'i-lucide-landmark' },
   {
     label: props.groupByLabel ? `${props.groupByLabel} únicos` : 'Categorías',
     value: groupedChart.value.labels.length || '—',
@@ -72,7 +76,7 @@ const sampleUsuario = [
   { label: 'username', value: 'operador_cultura', mono: true },
   { label: 'email', value: 'contacto@cultura.gob.ar' },
   { label: 'is_staff', value: true, badge: true, badgeColor: 'info' as const },
-  { label: 'Autenticación', value: 'Requerida (Session / Token)', badge: true, badgeColor: 'warning' as const },
+  { label: 'Autenticación', value: 'Requerida (HTTP 401 sin credenciales)', badge: true, badgeColor: 'warning' as const },
 ]
 
 onMounted(fetchData)
@@ -86,7 +90,7 @@ onMounted(fetchData)
         variant="subtle"
         icon="i-lucide-lock"
         title="Endpoint con autenticación requerida"
-        description="El listado de usuarios de la API del Ministerio de Cultura requiere credenciales autorizadas. Debajo se muestra la estructura esperada de cada registro."
+        description="El listado de usuarios de la API del Ministerio de Cultura requiere credenciales autorizadas (responde HTTP 401 si se consulta de forma anónima). Debajo se muestra la estructura esperada de cada registro."
       />
       <ExamplesExampleKeyValueCard
         title="Ejemplo de objeto Usuario"
@@ -120,24 +124,35 @@ onMounted(fetchData)
       </template>
 
       <template v-else>
-        <ExamplesExampleStatsGrid :items="stats" :columns="2" />
-
-        <ExamplesExampleBarChart
-          v-if="groupByField && groupedChart.labels.length > 0"
-          :title="`Distribución por ${groupByLabel || groupByField}`"
-          :labels="groupedChart.labels"
-          :values="groupedChart.values"
-          :dataset-label="title"
-          :horizontal="true"
-          :height="280"
+        <UAlert
+          v-if="items.length === 0"
+          color="info"
+          variant="subtle"
+          icon="i-lucide-info"
+          title="La API respondió sin registros activos"
+          :description="`GET /api/v2.0/${resource}/ devolvió HTTP 200 con count: 0 actualmente en el servidor del Ministerio de Cultura.`"
         />
 
-        <ExamplesExampleDataTable
-          :title="title"
-          :rows="items"
-          :columns="columns ?? []"
-          search-placeholder="Buscar en el catálogo..."
-        />
+        <template v-else>
+          <ExamplesExampleStatsGrid :items="stats" :columns="3" />
+
+          <ExamplesExampleBarChart
+            v-if="groupByField && groupedChart.labels.length > 1"
+            :title="`Distribución por ${groupByLabel || groupByField}`"
+            :labels="groupedChart.labels"
+            :values="groupedChart.values"
+            :dataset-label="title"
+            :horizontal="true"
+            :height="280"
+          />
+
+          <ExamplesExampleDataTable
+            :title="title"
+            :rows="items"
+            :columns="columns ?? []"
+            search-placeholder="Buscar en el catálogo..."
+          />
+        </template>
       </template>
     </template>
   </div>

@@ -13,6 +13,7 @@ const props = defineProps<{
 const loading = ref(true)
 const error = ref<string | null>(null)
 const rows = ref<Record<string, any>[]>([])
+const selectedEntity = ref('all')
 
 async function fetchData() {
   loading.value = true
@@ -31,20 +32,35 @@ async function fetchData() {
   }
 }
 
+const entityOptions = computed(() => {
+  const names = [...new Set(rows.value.map(r => r.descripcionEntidad).filter(Boolean))].sort((a, b) =>
+    String(a).localeCompare(String(b), 'es-AR'),
+  )
+  return [
+    { label: `Todas las entidades (${names.length})`, value: 'all' },
+    ...names.map(name => ({ label: String(name), value: String(name) })),
+  ]
+})
+
+const filteredRows = computed(() => {
+  if (selectedEntity.value === 'all') return rows.value
+  return rows.value.filter(r => r.descripcionEntidad === selectedEntity.value)
+})
+
 const uniqueEntities = computed(() =>
-  new Set(rows.value.map(r => r.descripcionEntidad || r.codigoEntidad)).size,
+  new Set(filteredRows.value.map(r => r.descripcionEntidad || r.codigoEntidad)).size,
 )
 
 const metricValues = computed(() => {
   if (!props.metricField) return []
-  return rows.value
+  return filteredRows.value
     .map(r => Number(r[props.metricField!]))
     .filter(v => Number.isFinite(v) && v > 0)
 })
 
 const stats = computed(() => {
   const items: any[] = [
-    { label: 'Productos informados', value: rows.value.length.toLocaleString('es-AR'), icon: 'i-lucide-layers' },
+    { label: 'Productos informados', value: filteredRows.value.length.toLocaleString('es-AR'), icon: 'i-lucide-layers' },
     { label: 'Entidades financieras', value: uniqueEntities.value.toLocaleString('es-AR'), icon: 'i-lucide-landmark' },
   ]
   if (props.metricField && metricValues.value.length > 0) {
@@ -60,10 +76,10 @@ const stats = computed(() => {
     })
   }
   else {
-    const simplified = rows.value.filter(r => r.procesoSimplificadoDebidaDiligencia === 'SI' || r.procesoSimplificadoDebidaDiligencia === true).length
+    const simplified = filteredRows.value.filter(r => r.procesoSimplificadoDebidaDiligencia === 'SI' || r.procesoSimplificadoDebidaDiligencia === true).length
     items.push({
       label: 'Proceso simplificado',
-      value: simplified.toLocaleString('es-AR'),
+      value: `${simplified} / ${filteredRows.value.length}`,
       icon: 'i-lucide-check-circle-2',
     })
   }
@@ -73,7 +89,7 @@ const stats = computed(() => {
 const topChart = computed(() => {
   if (!props.metricField) return { labels: [], values: [] }
   const byBank = new Map<string, number>()
-  for (const r of rows.value) {
+  for (const r of filteredRows.value) {
     const val = Number(r[props.metricField])
     if (!Number.isFinite(val) || val <= 0) continue
     const bank = String(r.descripcionEntidad || r.codigoEntidad).slice(0, 32)
@@ -97,10 +113,27 @@ onMounted(fetchData)
     <ExamplesExampleLoading v-if="loading" />
     <ExamplesExampleError v-else-if="error" :message="error" @retry="fetchData" />
     <template v-else>
+      <UCard v-if="entityOptions.length > 2" variant="outline" :ui="{ body: 'p-4' }">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-end">
+          <UFormField label="Filtrar por entidad financiera" class="flex-1">
+            <USelect v-model="selectedEntity" :items="entityOptions" class="w-full" />
+          </UFormField>
+          <UButton
+            v-if="selectedEntity !== 'all'"
+            color="neutral"
+            variant="outline"
+            icon="i-lucide-x"
+            @click="selectedEntity = 'all'"
+          >
+            Ver todas
+          </UButton>
+        </div>
+      </UCard>
+
       <ExamplesExampleStatsGrid :items="stats" :columns="3" />
 
       <ExamplesExampleBarChart
-        v-if="metricField && topChart.labels.length > 0"
+        v-if="metricField && topChart.labels.length > 1"
         :title="`Top entidades por ${metricLabel || metricField}`"
         subtitle="Comparativa en vivo de los valores máximos informados por entidad"
         :labels="topChart.labels"
@@ -113,7 +146,7 @@ onMounted(fetchData)
 
       <ExamplesExampleDataTable
         :title="title"
-        :rows="rows"
+        :rows="filteredRows"
         :columns="columns"
         search-placeholder="Buscar por banco, producto o denominación..."
       />

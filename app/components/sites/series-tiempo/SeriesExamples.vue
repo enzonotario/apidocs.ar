@@ -373,23 +373,25 @@ function getColor(index, alpha = 1) {
         <Line :data="chartData" :options="chartOptions" />
       </div>
 
-      <h3>Valores de las series</h3>
-      <table>
-        <thead>
-          <tr>
-            <th>Fecha</th>
-            <th v-for="(meta, index) in data.meta.filter(meta => meta.field)" :key="index">
-              {{ meta.field ? meta.field.description : 'Serie ' + index }}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="(row, rowIndex) in data.data" :key="rowIndex">
-            <td>{{ row[0] }}</td>
-            <td v-for="(value, colIndex) in row.slice(1)" :key="colIndex">{{ value }}</td>
-          </tr>
-        </tbody>
-      </table>
+      <ExamplesExampleDataTable
+        title="Valores de las series"
+        :rows="(data.data ?? []).map((row) => {
+          const obj = { fecha: row[0] }
+          row.slice(1).forEach((val, idx) => { obj[`s${idx}`] = val })
+          return obj
+        })"
+        :columns="[
+          { key: 'fecha', label: 'Fecha' },
+          ...data.meta.filter(meta => meta.field).map((meta, idx) => ({
+            key: `s${idx}`,
+            label: meta.field ? meta.field.description : `Serie ${idx}`,
+            align: 'right',
+            format: (v) => (typeof v === 'number' ? v.toLocaleString('es-AR', { maximumFractionDigits: 4 }) : String(v ?? '—')),
+          })),
+        ]"
+        :page-size="15"
+        search-placeholder="Filtrar por fecha..."
+      />
     </template>
   </div>
 </template>

@@ -38,6 +38,11 @@ async function runBulkQuery() {
   }
 }
 
+function fmtCoord(v: unknown) {
+  const num = Number(v)
+  return Number.isFinite(num) && v !== null && v !== '' ? num.toFixed(5) : '—'
+}
+
 const flatRows = computed(() =>
   batches.value.flatMap((batch, idx) => {
     const val = batch[props.resultKey]
@@ -47,8 +52,9 @@ const flatRows = computed(() =>
       ...item,
       provincia_nombre: item.provincia?.nombre ?? item.ubicacion?.provincia?.nombre,
       departamento_nombre: item.departamento?.nombre ?? item.ubicacion?.departamento?.nombre,
-      lat: item.centroide?.lat ?? item.ubicacion?.lat,
-      lon: item.centroide?.lon ?? item.ubicacion?.lon,
+      municipio_nombre: item.municipio?.nombre ?? item.ubicacion?.municipio?.nombre,
+      lat: fmtCoord(item.centroide?.lat ?? item.ubicacion?.lat ?? item.lat),
+      lon: fmtCoord(item.centroide?.lon ?? item.ubicacion?.lon ?? item.lon),
     }))
   }),
 )

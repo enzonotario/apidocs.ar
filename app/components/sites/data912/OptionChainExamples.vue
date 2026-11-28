@@ -1,10 +1,10 @@
-<script setup>
-import { computed, onMounted, ref } from 'vue'
+<script setup lang="ts">
+import type { TableColumn } from '~/components/examples/ExampleDataTable.vue'
 
 const ticker = ref('AAPL')
-const data = ref([])
+const data = ref<Record<string, any>[]>([])
 const loading = ref(false)
-const error = ref(null)
+const error = ref<string | null>(null)
 const filterType = ref('__all__')
 const filterExpiry = ref('__all__')
 
@@ -18,7 +18,7 @@ async function fetchData() {
     if (!response.ok) throw new Error(`HTTP ${response.status}`)
     data.value = await response.json()
   }
-  catch (err) {
+  catch (err: any) {
     error.value = err.message
   }
   finally {
@@ -44,8 +44,31 @@ const filteredData = computed(() => {
   return result
 })
 
-const fmt = n => n != null ? new Intl.NumberFormat('es-AR', { maximumFractionDigits: 4 }).format(n) : '-'
-const fmtPct = n => n != null ? `${(n * 100).toFixed(1)}%` : '-'
+const fmt = (n: any) => (n != null ? new Intl.NumberFormat('es-AR', { maximumFractionDigits: 4 }).format(n) : '—')
+const fmtPct = (n: any) => (n != null ? `${(Number(n) * 100).toFixed(1)}%` : '—')
+
+const columns: TableColumn[] = [
+  { key: 'opex', label: 'Venc.' },
+  {
+    key: 'type',
+    label: 'Tipo',
+    badge: true,
+    badgeColor: (v: string) => (v === 'call' ? 'success' : 'error'),
+  },
+  { key: 'k', label: 'Strike', align: 'right', format: fmt },
+  { key: 'c', label: 'Cierre', align: 'right', format: fmt },
+  { key: 'bid', label: 'Bid', align: 'right', format: fmt },
+  { key: 'ask', label: 'Ask', align: 'right', format: fmt },
+  { key: 'iv', label: 'IV', align: 'right', format: fmtPct },
+  { key: 'fair_iv', label: 'Fair IV', align: 'right', format: fmtPct },
+  { key: 'delta', label: 'Delta', align: 'right', format: fmt },
+  { key: 'gamma', label: 'Gamma', align: 'right', format: fmt },
+  { key: 'theta', label: 'Theta', align: 'right', format: fmt },
+  { key: 'vega', label: 'Vega', align: 'right', format: fmt },
+  { key: 'oi', label: 'OI', align: 'right', format: fmt },
+  { key: 'itm_prob', label: 'ITM %', align: 'right', format: fmtPct },
+  { key: 'r_days', label: 'Días', align: 'right' },
+]
 
 onMounted(fetchData)
 </script>
@@ -95,58 +118,14 @@ onMounted(fetchData)
     <ExamplesExampleLoading v-if="loading" />
     <ExamplesExampleError v-else-if="error" :message="error" @retry="fetchData" />
 
-    <div v-else-if="data.length > 0" class="space-y-2">
-      <UBadge color="neutral" variant="subtle">
-        {{ filteredData.length }} contratos
-      </UBadge>
-
-      <div class="max-h-[600px] overflow-auto rounded-lg border border-default">
-        <table>
-          <thead>
-            <tr>
-              <th>Venc.</th>
-              <th>Tipo</th>
-              <th>Strike</th>
-              <th>Cierre</th>
-              <th>Bid</th>
-              <th>Ask</th>
-              <th>IV</th>
-              <th>Fair IV</th>
-              <th>Delta</th>
-              <th>Gamma</th>
-              <th>Theta</th>
-              <th>Vega</th>
-              <th>OI</th>
-              <th>ITM %</th>
-              <th>Días</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="(item, i) in filteredData" :key="i">
-              <td>{{ item.opex }}</td>
-              <td>
-                <UBadge :color="item.type === 'call' ? 'success' : 'error'" variant="subtle">
-                  {{ item.type }}
-                </UBadge>
-              </td>
-              <td class="font-semibold">{{ fmt(item.k) }}</td>
-              <td>{{ fmt(item.c) }}</td>
-              <td>{{ fmt(item.bid) }}</td>
-              <td>{{ fmt(item.ask) }}</td>
-              <td>{{ fmtPct(item.iv) }}</td>
-              <td>{{ fmtPct(item.fair_iv) }}</td>
-              <td>{{ fmt(item.delta) }}</td>
-              <td>{{ fmt(item.gamma) }}</td>
-              <td>{{ fmt(item.theta) }}</td>
-              <td>{{ fmt(item.vega) }}</td>
-              <td>{{ fmt(item.oi) }}</td>
-              <td>{{ fmtPct(item.itm_prob) }}</td>
-              <td>{{ item.r_days }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
+    <ExamplesExampleDataTable
+      v-else-if="data.length > 0"
+      :title="`Cadena de opciones — ${ticker.toUpperCase()}`"
+      :rows="filteredData"
+      :columns="columns"
+      :page-size="20"
+      search-placeholder="Filtrar por strike o vencimiento..."
+    />
 
     <ExamplesExampleEmpty v-else message="Ingresá un ticker y hacé click en Buscar" />
   </div>
