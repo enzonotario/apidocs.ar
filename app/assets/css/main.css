@@ -7,6 +7,11 @@
   --apidocs-nav-height: 64px;
   --vp-nav-height: var(--apidocs-nav-height);
   --apidocs-sidebar-width: 280px;
+  --ui-primary: var(--ui-color-neutral-900);
+}
+
+.dark {
+  --ui-primary: var(--ui-color-neutral-50);
 }
 
 html,
