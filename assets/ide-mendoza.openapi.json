@@ -1,0 +1,265 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "IDE Mendoza (ArcGIS REST)",
+    "version": "1.0.0",
+    "description": "Servicios geográficos públicos de la **Infraestructura de Datos Espaciales de la Provincia de Mendoza** (`ide.mendoza.gov.ar`), expuestos mediante ArcGIS Server REST API.\n\n- **Sin autenticación** para consultas de lectura (`GET`).\n- Responde con **CORS habilitado** (`Access-Control-Allow-Origin`), utilizable directo desde navegadores.\n- Cuenta con más de 700 capas públicas bajo `/Hosted` (salud, educación, transporte, catastro, recursos hídricos, cultivos, censo y división política).\n- Pasando `outSR=4326` las geometrías se devuelven en coordenadas geográficas WGS84 (lat/lon)."
+  },
+  "servers": [
+    {
+      "url": "https://ide.mendoza.gov.ar/server/rest/services",
+      "description": "IDE Mendoza — ArcGIS Server REST"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Servicios Públicos",
+      "description": "Salud, educación y transporte georreferenciados en la Provincia de Mendoza."
+    },
+    {
+      "name": "Territorio y Catálogo",
+      "description": "División departamental y listado completo de capas disponibles."
+    }
+  ],
+  "paths": {
+    "/Hosted/Efectores_de_salud/FeatureServer/0/query": {
+      "get": {
+        "operationId": "get-mza-efectores-salud",
+        "tags": ["Servicios Públicos"],
+        "summary": "Consultar efectores de salud",
+        "description": "Consulta hospitales, centros de salud, CIC y postas sanitarias de la Provincia de Mendoza con ubicación geográfica y atributos.",
+        "parameters": [
+          {
+            "name": "where",
+            "in": "query",
+            "required": true,
+            "description": "Cláusula SQL de filtrado (ej. `1=1`, `departamen='LAS HERAS'`, `tipo='HOSPITAL'`).",
+            "schema": { "type": "string", "default": "1=1" }
+          },
+          {
+            "name": "outFields",
+            "in": "query",
+            "description": "Campos a devolver separados por coma, o `*` para todos.",
+            "schema": { "type": "string", "default": "*" }
+          },
+          {
+            "name": "outSR",
+            "in": "query",
+            "description": "Sistema de referencia espacial de salida (`4326` para WGS84 lat/lon).",
+            "schema": { "type": "integer", "default": 4326 }
+          },
+          {
+            "name": "resultRecordCount",
+            "in": "query",
+            "description": "Cantidad máxima de registros a devolver (máx. 2000).",
+            "schema": { "type": "integer", "default": 20 }
+          },
+          {
+            "name": "f",
+            "in": "query",
+            "required": true,
+            "description": "Formato de salida (`json` o `geojson`).",
+            "schema": { "type": "string", "enum": ["json", "geojson"], "default": "json" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Features de efectores de salud en formato ArcGIS JSON o GeoJSON.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ArcgisQueryResponse" } } }
+          }
+        }
+      }
+    },
+    "/Hosted/Establecimientos_Educativos_2025/FeatureServer/0/query": {
+      "get": {
+        "operationId": "get-mza-establecimientos-educativos",
+        "tags": ["Servicios Públicos"],
+        "summary": "Consultar establecimientos educativos (2025)",
+        "description": "Consulta escuelas y establecimientos educativos de la Provincia de Mendoza con domicilio, nombre y coordenadas.",
+        "parameters": [
+          {
+            "name": "where",
+            "in": "query",
+            "required": true,
+            "description": "Cláusula SQL de filtrado (ej. `1=1`, `kml_folder='ESCUELAS'`).",
+            "schema": { "type": "string", "default": "1=1" }
+          },
+          {
+            "name": "outFields",
+            "in": "query",
+            "description": "Campos a devolver o `*`.",
+            "schema": { "type": "string", "default": "*" }
+          },
+          {
+            "name": "outSR",
+            "in": "query",
+            "description": "WKID de salida (`4326` para WGS84).",
+            "schema": { "type": "integer", "default": 4326 }
+          },
+          {
+            "name": "resultRecordCount",
+            "in": "query",
+            "description": "Cantidad máxima de registros.",
+            "schema": { "type": "integer", "default": 20 }
+          },
+          {
+            "name": "f",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "enum": ["json", "geojson"], "default": "json" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Listado georreferenciado de establecimientos educativos.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ArcgisQueryResponse" } } }
+          }
+        }
+      }
+    },
+    "/Hosted/Transporte/FeatureServer/0/query": {
+      "get": {
+        "operationId": "get-mza-transporte-paradas",
+        "tags": ["Servicios Públicos"],
+        "summary": "Consultar paradas de transporte público",
+        "description": "Consulta paradas de la red de transporte público de Mendoza con línea/servicio, código, ubicación y descripción.",
+        "parameters": [
+          {
+            "name": "where",
+            "in": "query",
+            "required": true,
+            "description": "Cláusula SQL de filtrado (ej. `1=1`, `servicio='511H'`).",
+            "schema": { "type": "string", "default": "1=1" }
+          },
+          {
+            "name": "outFields",
+            "in": "query",
+            "schema": { "type": "string", "default": "*" }
+          },
+          {
+            "name": "outSR",
+            "in": "query",
+            "schema": { "type": "integer", "default": 4326 }
+          },
+          {
+            "name": "resultRecordCount",
+            "in": "query",
+            "schema": { "type": "integer", "default": 30 }
+          },
+          {
+            "name": "f",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "enum": ["json", "geojson"], "default": "json" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paradas de transporte en formato ArcGIS JSON o GeoJSON.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ArcgisQueryResponse" } } }
+          }
+        }
+      }
+    },
+    "/Hosted/Departamentos_Mendoza/FeatureServer/0/query": {
+      "get": {
+        "operationId": "get-mza-departamentos",
+        "tags": ["Territorio y Catálogo"],
+        "summary": "Consultar departamentos de Mendoza",
+        "description": "Devuelve los 18 departamentos de la Provincia de Mendoza con código y geometría poligonal.",
+        "parameters": [
+          {
+            "name": "where",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "default": "1=1" }
+          },
+          {
+            "name": "outFields",
+            "in": "query",
+            "schema": { "type": "string", "default": "*" }
+          },
+          {
+            "name": "outSR",
+            "in": "query",
+            "schema": { "type": "integer", "default": 4326 }
+          },
+          {
+            "name": "f",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "enum": ["json", "geojson"], "default": "json" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Polígonos y atributos de departamentos de Mendoza.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ArcgisQueryResponse" } } }
+          }
+        }
+      }
+    },
+    "/Hosted": {
+      "get": {
+        "operationId": "get-mza-catalogo-hosted",
+        "tags": ["Territorio y Catálogo"],
+        "summary": "Listar catálogo de servicios Hosted",
+        "description": "Devuelve la lista completa de más de 700 servicios `FeatureServer` publicados en la carpeta `/Hosted` de IDE Mendoza.",
+        "parameters": [
+          {
+            "name": "f",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "enum": ["pjson", "json"], "default": "pjson" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Listado de servicios disponibles en la carpeta Hosted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "currentVersion": { "type": "number" },
+                    "services": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": { "type": "string" },
+                          "type": { "type": "string" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ArcgisQueryResponse": {
+        "type": "object",
+        "properties": {
+          "geometryType": { "type": "string", "example": "esriGeometryPoint" },
+          "exceededTransferLimit": { "type": "boolean" },
+          "features": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "attributes": { "type": "object" },
+                "geometry": { "type": "object" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

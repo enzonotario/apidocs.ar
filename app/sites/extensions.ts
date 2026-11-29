@@ -28,6 +28,7 @@ const GeorefBulkPost = defineAsyncComponent(() => import('~/components/sites/geo
 const GeorefV2 = defineAsyncComponent(() => import('~/components/sites/georef/GeorefV2Examples.vue'))
 const IolExplorer = defineAsyncComponent(() => import('~/components/sites/iol/IolOperationExplorer.vue'))
 const CiudadCatalogo = defineAsyncComponent(() => import('~/components/sites/buenosaires-data/BuenosairesCatalogoExamples.vue'))
+const ArcgisFeature = defineAsyncComponent(() => import('~/components/sites/provincias/ArcgisFeatureExamples.vue'))
 
 const fmtArs = (v: any) => (v != null && v !== '' ? `$${Number(v).toLocaleString('es-AR')}` : '—')
 const fmtPct = (v: any) => (v != null && v !== '' ? `${Number(v).toLocaleString('es-AR', { maximumFractionDigits: 2 })}%` : '—')
@@ -573,6 +574,290 @@ export const siteExtensions: Record<string, SiteExtensions> = {
       'get-ciudad-group-list': {
         component: CiudadCatalogo,
         props: { action: 'group_list', title: 'Temáticas del portal de la Ciudad' },
+      },
+    },
+  },
+
+  'ide-mendoza': {
+    examples: {
+      'get-mza-efectores-salud': {
+        component: ArcgisFeature,
+        props: {
+          endpointUrl: 'https://ide.mendoza.gov.ar/server/rest/services/Hosted/Efectores_de_salud/FeatureServer/0/query',
+          title: 'Efectores de salud de Mendoza',
+          titleField: 'nombre',
+          subtitleField: 'direccion',
+          badgeField: 'tipo',
+          defaultCenter: [-32.89, -68.84],
+          defaultZoom: 8,
+          presets: [
+            { label: 'Todos (40)', where: '1=1' },
+            { label: 'Las Heras', where: "departamen='LAS HERAS'" },
+            { label: 'Guaymallén', where: "departamen='GUAYMALLEN'" },
+            { label: 'San Rafael', where: "departamen='SAN RAFAEL'" },
+          ],
+          columns: [
+            { key: 'nombre', label: 'Nombre' },
+            { key: 'tipo', label: 'Tipo', badge: true },
+            { key: 'departamen', label: 'Departamento', badge: true },
+            { key: 'distrito', label: 'Distrito' },
+            { key: 'direccion', label: 'Dirección' },
+          ],
+        },
+      },
+      'get-mza-establecimientos-educativos': {
+        component: ArcgisFeature,
+        props: {
+          endpointUrl: 'https://ide.mendoza.gov.ar/server/rest/services/Hosted/Establecimientos_Educativos_2025/FeatureServer/0/query',
+          title: 'Establecimientos educativos de Mendoza (2025)',
+          titleField: 'escnom',
+          subtitleField: 'escdom',
+          badgeField: 'kml_folder',
+          defaultCenter: [-32.89, -68.84],
+          defaultZoom: 9,
+          presets: [
+            { label: 'Primeros 40', where: '1=1' },
+            { label: 'Escuelas', where: "kml_folder='ESCUELAS'" },
+          ],
+          columns: [
+            { key: 'escnom', label: 'Establecimiento' },
+            { key: 'kml_folder', label: 'Categoría', badge: true },
+            { key: 'escanexo', label: 'Anexo', badge: true },
+            { key: 'escdom', label: 'Domicilio' },
+          ],
+        },
+      },
+      'get-mza-transporte-paradas': {
+        component: ArcgisFeature,
+        props: {
+          endpointUrl: 'https://ide.mendoza.gov.ar/server/rest/services/Hosted/Transporte/FeatureServer/0/query',
+          title: 'Paradas de transporte de Mendoza',
+          titleField: 'descripci',
+          subtitleField: 'vereda',
+          badgeField: 'servicio',
+          defaultCenter: [-33.5, -68.6],
+          defaultZoom: 7,
+          presets: [
+            { label: 'Primeras 40', where: '1=1' },
+            { label: 'Servicio 511H', where: "servicio='511H'" },
+          ],
+          columns: [
+            { key: 'código', label: 'Código', badge: true },
+            { key: 'servicio', label: 'Servicio', badge: true },
+            { key: 'descripci', label: 'Descripción' },
+            { key: 'vereda', label: 'Vereda' },
+          ],
+        },
+      },
+      'get-mza-departamentos': {
+        component: ArcgisFeature,
+        props: {
+          endpointUrl: 'https://ide.mendoza.gov.ar/server/rest/services/Hosted/Departamentos_Mendoza/FeatureServer/0/query',
+          title: 'Departamentos de Mendoza',
+          titleField: 'departamen',
+          badgeField: 'codigo_dep',
+          defaultLimit: 25,
+          defaultCenter: [-34.6, -68.5],
+          defaultZoom: 6,
+          columns: [
+            { key: 'codigo_dep', label: 'Código', badge: true },
+            { key: 'departamen', label: 'Departamento' },
+          ],
+        },
+      },
+    },
+  },
+
+  'ide-rionegro': {
+    examples: {
+      'get-rn-departamentos': {
+        component: ArcgisFeature,
+        props: {
+          endpointUrl: 'https://mapasagencia.rionegro.gov.ar/server/rest/services/Hosted/DEPARTAMENTOS_POLITICOS/FeatureServer/0/query',
+          title: 'Departamentos políticos de Río Negro',
+          titleField: 'fna',
+          badgeField: 'cde',
+          defaultLimit: 25,
+          defaultCenter: [-40.4, -67.2],
+          defaultZoom: 6,
+          columns: [
+            { key: 'cde', label: 'Código', badge: true },
+            { key: 'nam', label: 'Nombre' },
+            { key: 'fna', label: 'Denominación completa' },
+            { key: 'sag', label: 'Fuente', badge: true },
+          ],
+        },
+      },
+      'get-rn-ejidos-urbanos': {
+        component: ArcgisFeature,
+        props: {
+          endpointUrl: 'https://mapasagencia.rionegro.gov.ar/server/rest/services/Hosted/EJIDOS_URBANOS/FeatureServer/0/query',
+          title: 'Ejidos urbanos de Río Negro',
+          titleField: 'fna',
+          badgeField: 'cmu',
+          defaultLimit: 50,
+          defaultCenter: [-40.4, -67.2],
+          defaultZoom: 6,
+          presets: [
+            { label: 'Todos', where: '1=1' },
+            { label: 'Bariloche', where: "nam LIKE '%BARILOCHE%'" },
+            { label: 'Cipolletti', where: "nam LIKE '%CIPOLLETTI%'" },
+            { label: 'Viedma', where: "nam LIKE '%VIEDMA%'" },
+          ],
+          columns: [
+            { key: 'cmu', label: 'Código', badge: true },
+            { key: 'nam', label: 'Municipio' },
+            { key: 'fna', label: 'Denominación' },
+          ],
+        },
+      },
+      'get-rn-secciones-catastrales': {
+        component: ArcgisFeature,
+        props: {
+          endpointUrl: 'https://mapasagencia.rionegro.gov.ar/server/rest/services/Hosted/SECCIONES_CATASTRALES/FeatureServer/0/query',
+          title: 'Secciones catastrales de Río Negro',
+          titleField: 'sec_nom',
+          badgeField: 'dep_cat',
+          defaultLimit: 30,
+          defaultCenter: [-39.5, -67.5],
+          defaultZoom: 6,
+          presets: [
+            { label: 'Primeras 30', where: '1=1' },
+            { label: 'Depto catastral 01', where: "dep_cat='01'" },
+            { label: 'Depto catastral 04', where: "dep_cat='04'" },
+          ],
+          columns: [
+            { key: 'sec_nom', label: 'Sección', badge: true },
+            { key: 'dep_cat', label: 'Depto', badge: true },
+            { key: 'cir_cat', label: 'Circunscripción' },
+            { key: 'sec_cat', label: 'Código sección' },
+          ],
+        },
+      },
+      'get-rn-parcelario': {
+        component: ArcgisFeature,
+        props: {
+          endpointUrl: 'https://mapasagencia.rionegro.gov.ar/server/rest/services/Hosted/PARCELARIO/FeatureServer/0/query',
+          title: 'Parcelario de Río Negro',
+          titleField: 'cca',
+          badgeField: 'tpa',
+          defaultWhere: "tpa='URBANO'",
+          defaultLimit: 25,
+          defaultCenter: [-39.03, -67.84],
+          defaultZoom: 12,
+          presets: [
+            { label: 'Urbanas', where: "tpa='URBANO'" },
+            { label: 'Rurales', where: "tpa='RURAL'" },
+          ],
+          columns: [
+            { key: 'cca', label: 'Nomenclatura', badge: true },
+            { key: 'tpa', label: 'Tipo', badge: true },
+            { key: 'ara', label: 'Superficie', align: 'right' },
+            { key: 'und_ara', label: 'Unidad' },
+          ],
+        },
+      },
+    },
+  },
+
+  'catastro-neuquen': {
+    examples: {
+      'get-nqn-departamentos': {
+        component: ArcgisFeature,
+        props: {
+          endpointUrl: 'https://dpcatastro.neuquen.gov.ar/server/rest/services/Hosted/IDE_Departamentos/FeatureServer/0/query',
+          title: 'Departamentos de Neuquén',
+          titleField: 'dep_nombre',
+          defaultLimit: 25,
+          defaultCenter: [-38.9, -70.1],
+          defaultZoom: 6,
+          columns: [
+            { key: 'objectid', label: 'ID', badge: true },
+            { key: 'dep_nombre', label: 'Departamento' },
+          ],
+        },
+      },
+      'get-nqn-localidades': {
+        component: ArcgisFeature,
+        props: {
+          endpointUrl: 'https://dpcatastro.neuquen.gov.ar/server/rest/services/EditFeatures/FeatureServer/16/query',
+          title: 'Localidades de Neuquén',
+          titleField: 'LCD_NOMBRE',
+          badgeField: 'LCD_TIPO',
+          defaultLimit: 60,
+          defaultCenter: [-38.9, -70.1],
+          defaultZoom: 6,
+          presets: [
+            { label: 'Primeras 60', where: '1=1' },
+            { label: 'San Martín', where: "LCD_NOMBRE LIKE '%SAN MARTIN%'" },
+            { label: 'Neuquén', where: "LCD_NOMBRE LIKE '%NEUQUEN%'" },
+          ],
+          columns: [
+            { key: 'LCD_NOMBRE', label: 'Localidad' },
+            { key: 'LCD_TIPO', label: 'Tipo', badge: true },
+            { key: 'ID_CATA21', label: 'ID Catastral', align: 'right' },
+          ],
+        },
+      },
+      'get-nqn-ejidos': {
+        component: ArcgisFeature,
+        props: {
+          endpointUrl: 'https://dpcatastro.neuquen.gov.ar/server/rest/services/EditFeatures/FeatureServer/17/query',
+          title: 'Ejidos municipales de Neuquén',
+          titleField: 'EJL_NOMBRE',
+          subtitleField: 'EJL_NORMA_CREA',
+          badgeField: 'EJL_CATEGORIA',
+          defaultLimit: 50,
+          defaultCenter: [-38.9, -70.1],
+          defaultZoom: 6,
+          presets: [
+            { label: 'Todos', where: '1=1' },
+            { label: 'Categoría 1', where: 'EJL_CATEGORIA=1' },
+          ],
+          columns: [
+            { key: 'EJL_NOMBRE', label: 'Ejido' },
+            { key: 'EJL_CATEGORIA', label: 'Categoría', badge: true },
+            { key: 'EJL_NORMA_CREA', label: 'Norma de creación' },
+          ],
+        },
+      },
+      'get-nqn-barrios': {
+        component: ArcgisFeature,
+        props: {
+          endpointUrl: 'https://dpcatastro.neuquen.gov.ar/server/rest/services/EditFeatures/FeatureServer/19/query',
+          title: 'Barrios de Neuquén',
+          titleField: 'BAR_NOMBRE',
+          defaultLimit: 40,
+          defaultCenter: [-38.95, -68.06],
+          defaultZoom: 11,
+          presets: [
+            { label: 'Primeros 40', where: '1=1' },
+            { label: 'Centro', where: "BAR_NOMBRE LIKE '%CENTRO%'" },
+            { label: 'Río', where: "BAR_NOMBRE LIKE '%RIO%'" },
+          ],
+          columns: [
+            { key: 'BAR_NOMBRE', label: 'Barrio' },
+            { key: 'ID_CATA29', label: 'ID Catastral', badge: true },
+            { key: 'RELA_CATA21', label: 'Localidad ID', align: 'right' },
+          ],
+        },
+      },
+      'get-nqn-parcelas': {
+        component: ArcgisFeature,
+        props: {
+          endpointUrl: 'https://dpcatastro.neuquen.gov.ar/server/rest/services/EditFeatures/FeatureServer/7/query',
+          title: 'Parcelas catastrales de Neuquén',
+          titleField: 'PAR_NOMENCLATURA',
+          defaultWhere: 'PAR_NOMENCLATURA IS NOT NULL',
+          defaultLimit: 25,
+          defaultCenter: [-39.5, -70.5],
+          defaultZoom: 7,
+          columns: [
+            { key: 'OBJECTID', label: 'ID', badge: true },
+            { key: 'PAR_NOMENCLATURA', label: 'Nomenclatura', badge: true },
+            { key: 'RELA_CATA23', label: 'Depto ID', align: 'right' },
+          ],
+        },
       },
     },
   },

@@ -1,0 +1,182 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Catastro Neuquén (ArcGIS REST)",
+    "version": "1.0.0",
+    "description": "Servicios geográficos y catastrales públicos de la **Dirección Provincial de Catastro e Información Territorial del Neuquén** (`dpcatastro.neuquen.gov.ar`), expuestos mediante ArcGIS Server REST API.\n\n- **Sin autenticación** para consultas de lectura (`GET`).\n- Responde con **CORS habilitado** (`Access-Control-Allow-Origin`), utilizable directo desde navegadores.\n- Permite consultar departamentos, localidades, ejidos municipales, barrios y parcelas con geometría en WGS84 (`outSR=4326`)."
+  },
+  "servers": [
+    {
+      "url": "https://dpcatastro.neuquen.gov.ar/server/rest/services",
+      "description": "Dirección Provincial de Catastro del Neuquén — ArcGIS Server REST"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Territorio",
+      "description": "Departamentos, localidades y ejidos municipales del Neuquén."
+    },
+    {
+      "name": "Catastro",
+      "description": "Barrios y parcelas catastrales de la provincia."
+    }
+  ],
+  "paths": {
+    "/Hosted/IDE_Departamentos/FeatureServer/0/query": {
+      "get": {
+        "operationId": "get-nqn-departamentos",
+        "tags": ["Territorio"],
+        "summary": "Consultar departamentos de Neuquén",
+        "description": "Devuelve los 16 departamentos de la Provincia del Neuquén con geometría poligonal.",
+        "parameters": [
+          {
+            "name": "where",
+            "in": "query",
+            "required": true,
+            "description": "Filtro SQL (ej. `1=1`, `dep_nombre='CONFLUENCIA'`).",
+            "schema": { "type": "string", "default": "1=1" }
+          },
+          { "name": "outFields", "in": "query", "schema": { "type": "string", "default": "*" } },
+          { "name": "outSR", "in": "query", "schema": { "type": "integer", "default": 4326 } },
+          { "name": "resultRecordCount", "in": "query", "schema": { "type": "integer", "default": 30 } },
+          { "name": "f", "in": "query", "required": true, "schema": { "type": "string", "enum": ["json", "geojson"], "default": "json" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Departamentos de Neuquén.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ArcgisQueryResponse" } } }
+          }
+        }
+      }
+    },
+    "/EditFeatures/FeatureServer/16/query": {
+      "get": {
+        "operationId": "get-nqn-localidades",
+        "tags": ["Territorio"],
+        "summary": "Consultar localidades de Neuquén",
+        "description": "Devuelve puntos de localidades y parajes de la Provincia del Neuquén.",
+        "parameters": [
+          {
+            "name": "where",
+            "in": "query",
+            "required": true,
+            "description": "Filtro SQL (ej. `1=1`, `LCD_NOMBRE LIKE '%SAN MARTIN%'`).",
+            "schema": { "type": "string", "default": "1=1" }
+          },
+          { "name": "outFields", "in": "query", "schema": { "type": "string", "default": "*" } },
+          { "name": "outSR", "in": "query", "schema": { "type": "integer", "default": 4326 } },
+          { "name": "resultRecordCount", "in": "query", "schema": { "type": "integer", "default": 50 } },
+          { "name": "f", "in": "query", "required": true, "schema": { "type": "string", "enum": ["json", "geojson"], "default": "json" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Localidades del Neuquén.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ArcgisQueryResponse" } } }
+          }
+        }
+      }
+    },
+    "/EditFeatures/FeatureServer/17/query": {
+      "get": {
+        "operationId": "get-nqn-ejidos",
+        "tags": ["Territorio"],
+        "summary": "Consultar ejidos municipales",
+        "description": "Devuelve ejidos municipales del Neuquén con categoría y norma de creación.",
+        "parameters": [
+          {
+            "name": "where",
+            "in": "query",
+            "required": true,
+            "description": "Filtro SQL (ej. `1=1`, `EJL_NOMBRE='NEUQUEN'`).",
+            "schema": { "type": "string", "default": "1=1" }
+          },
+          { "name": "outFields", "in": "query", "schema": { "type": "string", "default": "*" } },
+          { "name": "outSR", "in": "query", "schema": { "type": "integer", "default": 4326 } },
+          { "name": "resultRecordCount", "in": "query", "schema": { "type": "integer", "default": 40 } },
+          { "name": "f", "in": "query", "required": true, "schema": { "type": "string", "enum": ["json", "geojson"], "default": "json" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ejidos municipales del Neuquén.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ArcgisQueryResponse" } } }
+          }
+        }
+      }
+    },
+    "/EditFeatures/FeatureServer/19/query": {
+      "get": {
+        "operationId": "get-nqn-barrios",
+        "tags": ["Catastro"],
+        "summary": "Consultar barrios",
+        "description": "Devuelve polígonos y nombres de barrios registrados en el catastro provincial del Neuquén.",
+        "parameters": [
+          {
+            "name": "where",
+            "in": "query",
+            "required": true,
+            "description": "Filtro SQL (ej. `1=1`, `BAR_NOMBRE LIKE '%CENTRO%'`).",
+            "schema": { "type": "string", "default": "1=1" }
+          },
+          { "name": "outFields", "in": "query", "schema": { "type": "string", "default": "*" } },
+          { "name": "outSR", "in": "query", "schema": { "type": "integer", "default": 4326 } },
+          { "name": "resultRecordCount", "in": "query", "schema": { "type": "integer", "default": 40 } },
+          { "name": "f", "in": "query", "required": true, "schema": { "type": "string", "enum": ["json", "geojson"], "default": "json" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Barrios del Neuquén.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ArcgisQueryResponse" } } }
+          }
+        }
+      }
+    },
+    "/EditFeatures/FeatureServer/7/query": {
+      "get": {
+        "operationId": "get-nqn-parcelas",
+        "tags": ["Catastro"],
+        "summary": "Consultar parcelas catastrales",
+        "description": "Consulta parcelas catastrales del Neuquén con nomenclatura (`PAR_NOMENCLATURA`) y geometría poligonal.",
+        "parameters": [
+          {
+            "name": "where",
+            "in": "query",
+            "required": true,
+            "description": "Filtro SQL (ej. `PAR_NOMENCLATURA IS NOT NULL`).",
+            "schema": { "type": "string", "default": "PAR_NOMENCLATURA IS NOT NULL" }
+          },
+          { "name": "outFields", "in": "query", "schema": { "type": "string", "default": "*" } },
+          { "name": "outSR", "in": "query", "schema": { "type": "integer", "default": 4326 } },
+          { "name": "resultRecordCount", "in": "query", "schema": { "type": "integer", "default": 25 } },
+          { "name": "f", "in": "query", "required": true, "schema": { "type": "string", "enum": ["json", "geojson"], "default": "json" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Parcelas catastrales del Neuquén.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ArcgisQueryResponse" } } }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ArcgisQueryResponse": {
+        "type": "object",
+        "properties": {
+          "geometryType": { "type": "string", "example": "esriGeometryPolygon" },
+          "exceededTransferLimit": { "type": "boolean" },
+          "features": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "attributes": { "type": "object" },
+                "geometry": { "type": "object" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

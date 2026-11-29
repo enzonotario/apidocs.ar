@@ -1,0 +1,172 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "IDE y Catastro Río Negro (ArcGIS REST)",
+    "version": "1.0.0",
+    "description": "Servicios geográficos y catastrales públicos de la **Agencia de Recaudación Tributaria de la Provincia de Río Negro** (`mapasagencia.rionegro.gov.ar`), expuestos mediante ArcGIS Server REST API.\n\n- **Sin autenticación** para consultas de lectura (`GET`).\n- Responde con **CORS habilitado** (`Access-Control-Allow-Origin`), utilizable directo desde navegadores.\n- Expone departamentos políticos, ejidos urbanos, secciones catastrales, circunscripciones y parcelario provincial.\n- Con `outSR=4326` devuelve geometrías en WGS84 (lat/lon)."
+  },
+  "servers": [
+    {
+      "url": "https://mapasagencia.rionegro.gov.ar/server/rest/services",
+      "description": "Mapas Agencia Río Negro — ArcGIS Server REST"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Territorio",
+      "description": "Departamentos políticos y ejidos urbanos de Río Negro."
+    },
+    {
+      "name": "Catastro",
+      "description": "Parcelario y secciones catastrales de la provincia."
+    }
+  ],
+  "paths": {
+    "/Hosted/DEPARTAMENTOS_POLITICOS/FeatureServer/0/query": {
+      "get": {
+        "operationId": "get-rn-departamentos",
+        "tags": ["Territorio"],
+        "summary": "Consultar departamentos políticos",
+        "description": "Devuelve los departamentos políticos de la Provincia de Río Negro con código, nombre y geometría poligonal.",
+        "parameters": [
+          {
+            "name": "where",
+            "in": "query",
+            "required": true,
+            "description": "Filtro SQL (ej. `1=1`, `nam='BARILOCHE'`).",
+            "schema": { "type": "string", "default": "1=1" }
+          },
+          { "name": "outFields", "in": "query", "schema": { "type": "string", "default": "*" } },
+          { "name": "outSR", "in": "query", "schema": { "type": "integer", "default": 4326 } },
+          { "name": "resultRecordCount", "in": "query", "schema": { "type": "integer", "default": 30 } },
+          { "name": "f", "in": "query", "required": true, "schema": { "type": "string", "enum": ["json", "geojson"], "default": "json" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Departamentos políticos de Río Negro.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ArcgisQueryResponse" } } }
+          }
+        }
+      }
+    },
+    "/Hosted/EJIDOS_URBANOS/FeatureServer/0/query": {
+      "get": {
+        "operationId": "get-rn-ejidos-urbanos",
+        "tags": ["Territorio"],
+        "summary": "Consultar ejidos urbanos",
+        "description": "Devuelve los ejidos urbanos municipales de la Provincia de Río Negro.",
+        "parameters": [
+          {
+            "name": "where",
+            "in": "query",
+            "required": true,
+            "description": "Filtro SQL (ej. `1=1`, `nam='CIPOLLETTI'`).",
+            "schema": { "type": "string", "default": "1=1" }
+          },
+          { "name": "outFields", "in": "query", "schema": { "type": "string", "default": "*" } },
+          { "name": "outSR", "in": "query", "schema": { "type": "integer", "default": 4326 } },
+          { "name": "resultRecordCount", "in": "query", "schema": { "type": "integer", "default": 50 } },
+          { "name": "f", "in": "query", "required": true, "schema": { "type": "string", "enum": ["json", "geojson"], "default": "json" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ejidos urbanos de Río Negro.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ArcgisQueryResponse" } } }
+          }
+        }
+      }
+    },
+    "/Hosted/SECCIONES_CATASTRALES/FeatureServer/0/query": {
+      "get": {
+        "operationId": "get-rn-secciones-catastrales",
+        "tags": ["Catastro"],
+        "summary": "Consultar secciones catastrales",
+        "description": "Devuelve las secciones catastrales con departamento catastral, circunscripción y nomenclatura.",
+        "parameters": [
+          {
+            "name": "where",
+            "in": "query",
+            "required": true,
+            "description": "Filtro SQL (ej. `1=1`, `dep_cat='01'`).",
+            "schema": { "type": "string", "default": "1=1" }
+          },
+          { "name": "outFields", "in": "query", "schema": { "type": "string", "default": "*" } },
+          { "name": "outSR", "in": "query", "schema": { "type": "integer", "default": 4326 } },
+          { "name": "resultRecordCount", "in": "query", "schema": { "type": "integer", "default": 30 } },
+          { "name": "f", "in": "query", "required": true, "schema": { "type": "string", "enum": ["json", "geojson"], "default": "json" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Secciones catastrales de Río Negro.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ArcgisQueryResponse" } } }
+          }
+        }
+      }
+    },
+    "/Hosted/PARCELARIO/FeatureServer/0/query": {
+      "get": {
+        "operationId": "get-rn-parcelario",
+        "tags": ["Catastro"],
+        "summary": "Consultar parcelario catastral",
+        "description": "Consulta parcelas catastrales de Río Negro con nomenclatura (`cca`), tipo (`tpa`: URBANO/RURAL), superficie (`ara`) y geometría.",
+        "parameters": [
+          {
+            "name": "where",
+            "in": "query",
+            "required": true,
+            "description": "Filtro SQL (ej. `1=1`, `tpa='URBANO'`, `cca LIKE '04-1-%'`).",
+            "schema": { "type": "string", "default": "tpa='URBANO'" }
+          },
+          { "name": "outFields", "in": "query", "schema": { "type": "string", "default": "*" } },
+          { "name": "outSR", "in": "query", "schema": { "type": "integer", "default": 4326 } },
+          { "name": "resultRecordCount", "in": "query", "schema": { "type": "integer", "default": 25 } },
+          { "name": "f", "in": "query", "required": true, "schema": { "type": "string", "enum": ["json", "geojson"], "default": "json" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Parcelas catastrales de Río Negro.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ArcgisQueryResponse" } } }
+          }
+        }
+      }
+    },
+    "/Hosted": {
+      "get": {
+        "operationId": "get-rn-catalogo-hosted",
+        "tags": ["Territorio"],
+        "summary": "Listar catálogo de servicios Hosted",
+        "description": "Lista los servicios `FeatureServer` y `MapServer` publicados en la carpeta `/Hosted` de Río Negro.",
+        "parameters": [
+          { "name": "f", "in": "query", "required": true, "schema": { "type": "string", "enum": ["pjson", "json"], "default": "pjson" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Catálogo de servicios.",
+            "content": { "application/json": { "schema": { "type": "object" } } }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ArcgisQueryResponse": {
+        "type": "object",
+        "properties": {
+          "geometryType": { "type": "string", "example": "esriGeometryPolygon" },
+          "exceededTransferLimit": { "type": "boolean" },
+          "features": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "attributes": { "type": "object" },
+                "geometry": { "type": "object" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
