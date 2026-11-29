@@ -126,10 +126,6 @@ async function main() {
       },
     })}\n`,
   )
-  await fs.writeFile(
-    join(errorsDir, '404.html'),
-    '<!doctype html><html lang="es"><head><meta charset="utf-8"><title>404 — No encontrado | apidocs.ar</title></head><body><h1>404 — No encontrado</h1><p>La página solicitada no existe. Volvé al <a href="/">inicio</a> o consultá <a href="/llms.txt">/llms.txt</a>.</p></body></html>\n',
-  )
 
   const srv = spawn('node', [serverEntry], {
     env: {
@@ -150,8 +146,9 @@ async function main() {
   try {
     await waitForServer(ROOT_DOMAIN)
 
-    // 1. Prerender shared global search index (available on portal and all subdomains)
+    // 1. Prerender shared global search index & Nuxt 404 page (used for all hosts including removed/unknown subdomains)
     await writeRoute(sharedDir, '/search-index.json', ROOT_DOMAIN, 'search-index.json')
+    await writeRoute(errorsDir, '/404', ROOT_DOMAIN, '404.html')
 
     // 2. Prerender portal
     const portalDir = join(sitesOutDir, 'portal')

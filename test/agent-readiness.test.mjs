@@ -246,6 +246,20 @@ describe('Nginx production config & static bundle agent readiness', { skip: !has
     assert.doesNotMatch(res.body, /\\n/)
   })
 
+  test('HTML 404 renders full Nuxt app for unknown paths and removed subdomains (e.g. cultura.argentina)', async () => {
+    for (const [host, path] of [
+      ['apidocs.ar', '/ruta-que-no-existe'],
+      ['cultura.argentina.apidocs.ar', '/'],
+      ['desconocido.apidocs.ar', '/operations/foo'],
+    ]) {
+      const res = await request(port, path, { host, accept: 'text/html' })
+      assert.equal(res.status, 404, `Expected 404 for ${host}${path}`)
+      assert.match(String(res.headers['content-type']), /text\/html/i)
+      assert.match(res.body, /id="__nuxt"/i)
+      assert.match(res.body, /Error 404/)
+    }
+  })
+
   test('JSON error responses: nonexistent /api/* and Accept: application/json 404s return structured JSON', async () => {
     const api404 = await request(port, '/api/v1/sites/does-not-exist', { host: 'apidocs.ar' })
     assert.equal(api404.status, 404)
