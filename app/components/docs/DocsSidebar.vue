@@ -1,7 +1,5 @@
 <script setup lang="ts">
-import type { SidebarItem } from 'v-openapi'
 import type { SiteConfig } from '~~/shared/types/site'
-import { createOpenApiSpec, useSidebar } from 'v-openapi'
 
 const props = defineProps<{
   site: SiteConfig
@@ -15,51 +13,10 @@ const emit = defineEmits<{
 const route = useRoute()
 const collapsedGroups = reactive<Record<string, boolean>>({})
 
-const groups = computed<SidebarItem[]>(() => {
-  const sidebar = useSidebar({
-    spec: props.spec as any,
-    linkPrefix: '/operations/',
-  })
-
-  if (props.site.sidebar === 'georef') {
-    const openapi = createOpenApiSpec({ spec: props.spec as any })
-    const tags = openapi.getOperationsTags() ?? []
-
-    const regularGroups = tags
-      .filter(tag => !tag.startsWith('Búsquedas masivas / '))
-      .map(tag => ({
-        ...sidebar.generateSidebarGroup({ tag }),
-        text: tag,
-      }))
-
-    const bulkGroups = tags
-      .filter(tag => tag.startsWith('Búsquedas masivas / '))
-      .map(tag => ({
-        ...sidebar.generateSidebarGroup({ tag }),
-        text: tag.substring(tag.indexOf('/') + 1).trim(),
-      }))
-
-    const result: SidebarItem[] = [...regularGroups]
-    if (bulkGroups.length > 0) {
-      result.push({
-        text: 'Búsquedas masivas',
-        collapsed: true,
-        items: bulkGroups,
-      })
-    }
-    return result
-  }
-
-  return sidebar.generateSidebarGroups()
-})
-
-function buildLink(path: string) {
-  const querySite = route.query.__site
-  if (typeof querySite === 'string') {
-    return { path, query: { __site: querySite } }
-  }
-  return path
-}
+const { groups, buildLink } = useDocsNavigation(
+  () => props.site,
+  () => props.spec,
+)
 
 function isGroupCollapsed(key: string, defaultCollapsed?: boolean) {
   if (key in collapsedGroups) {

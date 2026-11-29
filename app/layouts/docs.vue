@@ -94,6 +94,11 @@ const homeLink = computed(() => {
       <main class="min-w-0 flex-1 px-4 py-8 sm:px-8">
         <div class="mx-auto max-w-5xl">
           <slot />
+          <DocsPageNavigation
+            v-if="showSidebar && currentSite && spec"
+            :site="currentSite"
+            :spec="spec"
+          />
         </div>
       </main>
     </div>
