@@ -27,6 +27,7 @@ const TrenesInfra = defineAsyncComponent(() => import('~/components/sites/trenes
 const GeorefBulkPost = defineAsyncComponent(() => import('~/components/sites/georef/GeorefBulkPostExamples.vue'))
 const GeorefV2 = defineAsyncComponent(() => import('~/components/sites/georef/GeorefV2Examples.vue'))
 const IolExplorer = defineAsyncComponent(() => import('~/components/sites/iol/IolOperationExplorer.vue'))
+const CiudadCatalogo = defineAsyncComponent(() => import('~/components/sites/buenosaires-data/BuenosairesCatalogoExamples.vue'))
 
 const fmtArs = (v: any) => (v != null && v !== '' ? `$${Number(v).toLocaleString('es-AR')}` : '—')
 const fmtPct = (v: any) => (v != null && v !== '' ? `${Number(v).toLocaleString('es-AR', { maximumFractionDigits: 2 })}%` : '—')
@@ -559,6 +560,20 @@ export const siteExtensions: Record<string, SiteExtensions> = {
     examples: {
       'get-usig-normalizar': asyncEntry(() => import('~/components/sites/usig/UsigNormalizarExamples.vue')),
       'get-usig-datos-utiles': asyncEntry(() => import('~/components/sites/usig/UsigDatosUtilesExamples.vue')),
+    },
+  },
+
+  'data.buenosaires': {
+    examples: {
+      'get-ciudad-package-search': asyncEntry(() => import('~/components/sites/buenosaires-data/BuenosairesSearchExamples.vue')),
+      'get-ciudad-organization-list': {
+        component: CiudadCatalogo,
+        props: { action: 'organization_list', title: 'Organismos publicadores de la Ciudad' },
+      },
+      'get-ciudad-group-list': {
+        component: CiudadCatalogo,
+        props: { action: 'group_list', title: 'Temáticas del portal de la Ciudad' },
+      },
     },
   },
 }

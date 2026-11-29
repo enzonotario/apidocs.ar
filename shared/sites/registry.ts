@@ -99,6 +99,14 @@ export const sites: SiteConfig[] = [
     mode: 'multi-page',
   },
   {
+    name: 'Buenos Aires Data',
+    description: 'API CKAN v3 del Portal de Datos Abiertos de la Ciudad de Buenos Aires',
+    subdomain: 'data.buenosaires',
+    specFile: 'data.buenosaires.openapi.json',
+    tags: ['Buenos Aires'],
+    mode: 'multi-page',
+  },
+  {
     name: 'Data912',
     description: 'API de datos financieros y precios en vivo (educativo)',
     subdomain: 'data912',
