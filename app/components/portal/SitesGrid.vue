@@ -3,6 +3,7 @@ import type { SiteConfig } from '~~/shared/types/site'
 import { sites } from '~~/shared/sites/registry'
 
 const { getSiteHref } = useTenant()
+const searchOpen = useState('global-search-open', () => false)
 
 const sections = computed(() => {
   const grouped: Record<string, SiteConfig[]> = {}
@@ -32,6 +33,22 @@ const sections = computed(() => {
       <p class="text-lg text-[var(--vp-c-text-2,#67676c)] sm:text-xl">
         Documentaciones de APIs públicas
       </p>
+      <div class="pt-3 flex justify-center">
+        <UButton
+          color="neutral"
+          variant="outline"
+          size="lg"
+          icon="i-lucide-search"
+          class="w-full max-w-md justify-between"
+          @click="searchOpen = true"
+        >
+          <span class="truncate font-normal text-muted">Buscar APIs, endpoints, paths...</span>
+          <span class="hidden sm:inline-flex items-center gap-0.5">
+            <UKbd size="sm" value="meta" />
+            <UKbd size="sm" value="K" />
+          </span>
+        </UButton>
+      </div>
     </div>
 
     <section

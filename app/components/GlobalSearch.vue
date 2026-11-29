@@ -10,7 +10,7 @@ interface SearchCommandItem extends CommandPaletteItem {
 const { currentSite, isPortal, getSiteHref, getPortalHref } = useTenant()
 const route = useRoute()
 
-const open = ref(false)
+const open = useState('global-search-open', () => false)
 const searchTerm = ref('')
 const loading = ref(false)
 const indexData = ref<SearchIndexPayload | null>(null)

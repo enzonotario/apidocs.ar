@@ -8,7 +8,8 @@
           apidocs.ar
         </NuxtLink>
 
-        <nav class="flex items-center gap-5 text-sm">
+        <nav class="flex items-center gap-3 text-sm sm:gap-5">
+          <GlobalSearch />
           <NuxtLink
             to="/"
             class="text-[var(--vp-c-text-2,#67676c)] transition-colors hover:text-[var(--vp-c-text-1,#3c3c43)]"
