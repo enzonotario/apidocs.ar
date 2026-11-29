@@ -83,14 +83,6 @@ export const sites: SiteConfig[] = [
     mode: 'multi-page',
   },
   {
-    name: 'Ministerio de Cultura',
-    description: 'API del Ministerio de Cultura de la República Argentina',
-    subdomain: 'cultura.argentina',
-    specFile: 'cultura.argentina.openapi.json',
-    tags: ['Argentina'],
-    mode: 'multi-page',
-  },
-  {
     name: 'Data912',
     description: 'API de datos financieros y precios en vivo (educativo)',
     subdomain: 'data912',

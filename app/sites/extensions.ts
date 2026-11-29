@@ -24,7 +24,6 @@ const Data912Historical = defineAsyncComponent(() => import('~/components/sites/
 const DeudoresExplorer = defineAsyncComponent(() => import('~/components/sites/deudores/DeudoresExplorer.vue'))
 const TransparenciaProduct = defineAsyncComponent(() => import('~/components/sites/regimen-transparencia/TransparenciaProductExamples.vue'))
 const TrenesInfra = defineAsyncComponent(() => import('~/components/sites/trenes/TrenesInfraExamples.vue'))
-const CulturaCatalog = defineAsyncComponent(() => import('~/components/sites/cultura/CulturaCatalogExamples.vue'))
 const GeorefBulkPost = defineAsyncComponent(() => import('~/components/sites/georef/GeorefBulkPostExamples.vue'))
 const IolExplorer = defineAsyncComponent(() => import('~/components/sites/iol/IolOperationExplorer.vue'))
 
@@ -189,81 +188,6 @@ export const siteExtensions: Record<string, SiteExtensions> = {
       'get-infraestructura-ramales': { component: TrenesInfra, props: { resource: 'ramales' } },
       'get-infraestructura-estaciones': { component: TrenesInfra, props: { resource: 'estaciones' } },
       'get-arribos-estacion-{id}': asyncEntry(() => import('~/components/sites/trenes/ArribosExamples.vue')),
-    },
-  },
-
-  'cultura.argentina': {
-    examples: {
-      'get-': {
-        component: CulturaCatalog,
-        props: { resource: 'root', title: 'Endpoints disponibles' },
-      },
-      'get-usuarios': {
-        component: CulturaCatalog,
-        props: { resource: 'usuarios', title: 'Usuarios' },
-      },
-      'get-organismos': {
-        component: CulturaCatalog,
-        props: {
-          resource: 'organismos',
-          title: 'Listado de Organismos',
-          groupByField: 'depende_de',
-          groupByLabel: 'Dependencia',
-          columns: [
-            { key: 'nombre', label: 'Nombre' },
-            { key: 'depende_de', label: 'Dependencia', badge: true },
-            { key: 'provincia', label: 'Provincia' },
-            { key: 'direccion', label: 'Dirección' },
-            { key: 'telefono', label: 'Teléfono' },
-          ],
-        },
-      },
-      'get-programas': {
-        component: CulturaCatalog,
-        props: {
-          resource: 'programas',
-          title: 'Programas Culturales',
-          groupByField: 'estado',
-          groupByLabel: 'Estado',
-          columns: [
-            { key: 'nombre', label: 'Programa' },
-            { key: 'estado', label: 'Estado', badge: true },
-            { key: 'bajada', label: 'Descripción' },
-          ],
-        },
-      },
-      'get-museos': {
-        component: CulturaCatalog,
-        props: {
-          resource: 'museos',
-          title: 'Museos Nacionales',
-          groupByField: 'provincia',
-          groupByLabel: 'Provincia',
-          columns: [
-            { key: 'nombre', label: 'Museo' },
-            { key: 'provincia', label: 'Provincia', badge: true },
-            { key: 'direccion', label: 'Dirección' },
-            { key: 'telefono', label: 'Teléfono' },
-          ],
-        },
-      },
-      'get-institutos': {
-        component: CulturaCatalog,
-        props: {
-          resource: 'institutos',
-          title: 'Institutos Culturales',
-          groupByField: 'provincia',
-          groupByLabel: 'Provincia',
-          columns: [
-            { key: 'nombre', label: 'Instituto' },
-            { key: 'provincia', label: 'Provincia', badge: true },
-            { key: 'direccion', label: 'Dirección' },
-            { key: 'telefono', label: 'Teléfono' },
-          ],
-        },
-      },
-      'get-tramites': asyncEntry(() => import('~/components/sites/cultura/GetTramitesExamples.vue')),
-      'get-convocatorias': asyncEntry(() => import('~/components/sites/cultura/GetConvocatoriasExamples.vue')),
     },
   },
 

@@ -101,7 +101,7 @@ describe('Nitro server agent readiness', () => {
     assert.match(String(res.headers['content-type']), /application\/json/i)
     const data = JSON.parse(res.body)
     assert.equal(data.status, 'ok')
-    assert.ok(data.sitesCount >= 13)
+    assert.ok(data.sitesCount >= 12)
   })
 
   test('GET /api/v1/sites returns catalog JSON with all documented APIs', async () => {
@@ -109,7 +109,7 @@ describe('Nitro server agent readiness', () => {
     assert.equal(res.status, 200)
     const data = JSON.parse(res.body)
     assert.equal(data.service, 'apidocs.ar')
-    assert.ok(Array.isArray(data.sites) && data.sites.length >= 13)
+    assert.ok(Array.isArray(data.sites) && data.sites.length >= 12)
     const data912 = data.sites.find(s => s.id === 'data912')
     assert.ok(data912)
     assert.equal(data912.openapiUrl, 'https://data912.apidocs.ar/openapi.json')
@@ -274,7 +274,7 @@ describe('Nginx production config & static bundle agent readiness', { skip: !has
 
     const sites = await request(port, '/api/v1/sites', { host: 'apidocs.ar' })
     assert.equal(sites.status, 200)
-    assert.ok(JSON.parse(sites.body).total >= 13)
+    assert.ok(JSON.parse(sites.body).total >= 12)
 
     const detail = await request(port, '/api/v1/sites/data912', { host: 'apidocs.ar' })
     assert.equal(detail.status, 200)
