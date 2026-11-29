@@ -46,7 +46,7 @@ watch(selectedProvincia, async (prov) => {
       </UFormField>
     </ExamplesExampleToolbar>
 
-    <SitesGeorefGeorefMap
+    <SitesGeorefMap
       :markers="markers"
       :caption="`Departamentos de ${selectedProvincia}`"
       height="380px"

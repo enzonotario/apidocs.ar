@@ -92,7 +92,7 @@ onMounted(fetchUbicacion)
       </div>
     </ExamplesExampleToolbar>
 
-    <SitesGeorefGeorefMap
+    <SitesGeorefMap
       :markers="markers"
       interactive-click
       caption="Georreferenciación inversa — hacé clic en cualquier punto de Argentina"

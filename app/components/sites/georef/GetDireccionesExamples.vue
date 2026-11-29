@@ -125,7 +125,7 @@ onMounted(fetchDirecciones)
       </div>
     </ExamplesExampleToolbar>
 
-    <SitesGeorefGeorefMap
+    <SitesGeorefMap
       v-if="markers.length > 0"
       :markers="markers"
       caption="Direcciones normalizadas y geocodificadas en el mapa"

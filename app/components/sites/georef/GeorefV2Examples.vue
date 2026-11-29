@@ -137,7 +137,7 @@ onMounted(fetchData)
       </UButton>
     </form>
 
-    <SitesGeorefGeorefMap
+    <SitesGeorefMap
       v-if="markers.length > 0 || searchCircle"
       :markers="markers"
       :circle="searchCircle"

@@ -22,7 +22,7 @@ const markers = computed<GeorefMapMarker[]>(() =>
 
 <template>
   <div class="space-y-4">
-    <SitesGeorefGeorefMap
+    <SitesGeorefMap
       :markers="markers"
       caption="Centroides oficiales de las 24 jurisdicciones de Argentina"
       height="400px"

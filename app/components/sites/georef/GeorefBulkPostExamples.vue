@@ -119,7 +119,7 @@ onMounted(runBulkQuery)
 
     <template v-else>
       <ExamplesExampleStatsGrid :items="stats" :columns="2" />
-      <SitesGeorefGeorefMap
+      <SitesGeorefMap
         v-if="markers.length > 0"
         :markers="markers"
         :caption="`Resultados georreferenciados del lote (POST /${resource})`"

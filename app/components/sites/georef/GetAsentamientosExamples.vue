@@ -100,7 +100,7 @@ watch(selectedLocalidadCensal, async (loc) => {
       </div>
     </ExamplesExampleToolbar>
 
-    <SitesGeorefGeorefMap
+    <SitesGeorefMap
       :markers="markers"
       :caption="`Asentamientos de ${selectedLocalidadCensal}, ${selectedMunicipio}, ${selectedProvincia}`"
       height="360px"
