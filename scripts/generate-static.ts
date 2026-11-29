@@ -90,6 +90,47 @@ async function main() {
   // Copy shared Nuxt assets (_nuxt/*, og.png, etc.) once
   await fs.copy(join(outputDir, 'public'), sharedDir)
 
+  // Write static negotiated 404 error payloads (Markdown, JSON, HTML)
+  const errorsDir = join(sharedDir, 'errors')
+  await fs.ensureDir(errorsDir)
+  await fs.writeFile(
+    join(errorsDir, '404.md'),
+    [
+      '# 404 — Not Found',
+      '',
+      'The requested page or resource does not exist on this host.',
+      '',
+      '## Helpful links',
+      '',
+      '- [Home](/)',
+      '- [LLMs Index](/llms.txt)',
+      '- [Public API Catalog (JSON)](/api/v1/sites)',
+      '- [OpenAPI Specification](/openapi.json)',
+      '',
+    ].join('\n'),
+  )
+  await fs.writeFile(
+    join(errorsDir, '404.json'),
+    `${JSON.stringify({
+      error: {
+        code: 'NOT_FOUND',
+        status: 404,
+        message: 'The requested resource was not found.',
+        hint: 'List available APIs at /api/v1/sites, inspect /openapi.json, or read /llms.txt.',
+        links: {
+          sites: '/api/v1/sites',
+          health: '/api/v1/health',
+          openapi: '/openapi.json',
+          llms: '/llms.txt',
+        },
+      },
+    })}\n`,
+  )
+  await fs.writeFile(
+    join(errorsDir, '404.html'),
+    '<!doctype html><html lang="es"><head><meta charset="utf-8"><title>404 — No encontrado | apidocs.ar</title></head><body><h1>404 — No encontrado</h1><p>La página solicitada no existe. Volvé al <a href="/">inicio</a> o consultá <a href="/llms.txt">/llms.txt</a>.</p></body></html>\n',
+  )
+
   const srv = spawn('node', [serverEntry], {
     env: {
       ...process.env,
@@ -112,11 +153,22 @@ async function main() {
     // 1. Prerender portal
     const portalDir = join(sitesOutDir, 'portal')
     await writeRoute(portalDir, '/', ROOT_DOMAIN, 'index.html')
+    await writeRoute(portalDir, '/index.md', ROOT_DOMAIN, 'index.md')
     await writeRoute(portalDir, '/proponer-api', ROOT_DOMAIN, 'proponer-api/index.html')
     await writeRoute(portalDir, '/lista', ROOT_DOMAIN, 'lista/index.html')
     await writeRoute(portalDir, '/llms.txt', ROOT_DOMAIN, 'llms.txt')
-    totalPages += 4
-    console.log(`✓ portal (${ROOT_DOMAIN}) — 4 files`)
+    await writeRoute(portalDir, '/openapi.json', ROOT_DOMAIN, 'openapi.json')
+    await writeRoute(portalDir, '/robots.txt', ROOT_DOMAIN, 'robots.txt')
+    await writeRoute(portalDir, '/sitemap.xml', ROOT_DOMAIN, 'sitemap.xml')
+    await writeRoute(portalDir, '/api/v1/health', ROOT_DOMAIN, 'api/v1/health')
+    await writeRoute(portalDir, '/api/v1/sites', ROOT_DOMAIN, 'api/v1/sites/index.json')
+    let portalCount = 10
+    for (const site of sites) {
+      await writeRoute(portalDir, `/api/v1/sites/${site.subdomain}`, ROOT_DOMAIN, join('api', 'v1', 'sites', `${site.subdomain}.json`))
+      portalCount++
+    }
+    totalPages += portalCount
+    console.log(`✓ portal (${ROOT_DOMAIN}) — ${portalCount} files`)
 
     // 2. Prerender each docs subdomain
     for (const site of sites) {
@@ -127,7 +179,9 @@ async function main() {
       await writeRoute(tenantDir, '/', host, 'index.html')
       await writeRoute(tenantDir, '/openapi.json', host, 'openapi.json')
       await writeRoute(tenantDir, '/api/spec', host, 'api/spec')
-      count += 3
+      await writeRoute(tenantDir, '/robots.txt', host, 'robots.txt')
+      await writeRoute(tenantDir, '/sitemap.xml', host, 'sitemap.xml')
+      count += 5
 
       const spec = await fs.readJson(join(specsDir, site.specFile))
       const opLinks: string[] = []

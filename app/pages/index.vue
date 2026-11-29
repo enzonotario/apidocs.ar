@@ -4,12 +4,12 @@ const { data: spec } = await useSiteSpec()
 const config = useRuntimeConfig()
 
 useSeoMeta({
-  title: () => (currentSite.value ? `${currentSite.value.name} | apidocs.ar` : 'apidocs.ar — Documentaciones de APIs públicas'),
-  description: () => currentSite.value?.description || 'Documentaciones de APIs públicas de Argentina a partir de especificaciones OpenAPI.',
-  ogTitle: () => (currentSite.value ? `${currentSite.value.name} | apidocs.ar` : 'apidocs.ar'),
-  ogDescription: () => currentSite.value?.description || 'Documentaciones de APIs públicas',
-  twitterTitle: () => (currentSite.value ? `${currentSite.value.name} | apidocs.ar` : 'apidocs.ar'),
-  twitterDescription: () => currentSite.value?.description || 'Documentaciones de APIs públicas',
+  title: () => (currentSite.value ? `${currentSite.value.name} API Docs | apidocs.ar` : 'apidocs.ar — API Docs de APIs públicas de Argentina'),
+  description: () => currentSite.value?.description || 'Documentaciones de APIs públicas de Argentina a partir de especificaciones OpenAPI, con REST API y soporte para agentes.',
+  ogTitle: () => (currentSite.value ? `${currentSite.value.name} API Docs | apidocs.ar` : 'apidocs.ar — API Docs de APIs públicas de Argentina'),
+  ogDescription: () => currentSite.value?.description || 'Documentaciones de APIs públicas de Argentina',
+  twitterTitle: () => (currentSite.value ? `${currentSite.value.name} API Docs | apidocs.ar` : 'apidocs.ar — API Docs de APIs públicas de Argentina'),
+  twitterDescription: () => currentSite.value?.description || 'Documentaciones de APIs públicas de Argentina',
 })
 
 useHead({
@@ -19,6 +19,33 @@ useHead({
       href: () => (currentSite.value
         ? `https://${currentSite.value.subdomain}.${config.public.rootDomain}/`
         : `https://${config.public.rootDomain}/`),
+    },
+    {
+      rel: 'alternate',
+      type: 'text/markdown',
+      title: 'LLMs Index',
+      href: '/llms.txt',
+    },
+    {
+      rel: 'describedby',
+      type: 'application/openapi+json',
+      title: 'OpenAPI Specification',
+      href: '/openapi.json',
+    },
+  ],
+  script: [
+    {
+      type: 'application/ld+json',
+      innerHTML: () => JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        'name': currentSite.value ? `${currentSite.value.name} — apidocs.ar` : 'apidocs.ar',
+        'url': currentSite.value
+          ? `https://${currentSite.value.subdomain}.${config.public.rootDomain}/`
+          : `https://${config.public.rootDomain}/`,
+        'description': currentSite.value?.description || 'Documentaciones de APIs públicas de Argentina a partir de especificaciones OpenAPI.',
+        'sameAs': ['https://github.com/enzonotario/apidocs.ar'],
+      }),
     },
   ],
 })

@@ -8,6 +8,7 @@
     "build": "pnpm specs:build && nuxt build",
     "generate": "pnpm build && JITI_FS_CACHE=0 jiti scripts/generate-static.ts",
     "preview": "node .output/server/index.mjs",
+    "test": "node --test test/agent-readiness.test.mjs",
     "postinstall": "nuxt prepare",
     "specs:build": "JITI_FS_CACHE=0 jiti specs/build.ts"
   },

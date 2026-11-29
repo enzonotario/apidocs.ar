@@ -18,7 +18,7 @@ export default defineEventHandler((event) => {
   const allowQueryOverride = Boolean(config.public.allowQueryOverride)
   const trustProxyHost = Boolean(config.trustProxyHost)
 
-  setResponseHeader(event, 'Vary', 'Host')
+  setResponseHeader(event, 'Vary', 'Accept, Host')
 
   if (allowQueryOverride) {
     const querySite = getQuery(event).__site

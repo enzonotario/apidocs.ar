@@ -9,10 +9,19 @@ export default defineEventHandler(async (event) => {
   setResponseHeader(event, 'Cache-Control', 'public, max-age=300, s-maxage=3600')
 
   if (!tenant || tenant.kind === 'portal') {
+    const portalUrl = `https://${rootDomain}`
     const lines = [
       '# apidocs.ar',
       '',
       '> Documentaciones de APIs públicas de Argentina a partir de especificaciones OpenAPI.',
+      '',
+      '## Public API',
+      '',
+      `- [Catalog of all documented APIs (JSON)](${portalUrl}/api/v1/sites): \`GET /api/v1/sites\``,
+      `- [API detail and operations (JSON)](${portalUrl}/api/v1/sites/data912): \`GET /api/v1/sites/{subdomain}\``,
+      `- [Service health check (JSON)](${portalUrl}/api/v1/health): \`GET /api/v1/health\``,
+      `- [Portal OpenAPI 3.1 Specification](${portalUrl}/openapi.json): \`GET /openapi.json\``,
+      '- [Source repository on GitHub](https://github.com/enzonotario/apidocs.ar)',
       '',
       '## APIs disponibles',
       '',
