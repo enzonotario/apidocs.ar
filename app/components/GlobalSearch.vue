@@ -243,14 +243,19 @@ const groups = computed<CommandPaletteGroup<SearchCommandItem>[]>(() => {
         v-model:search-term="searchTerm"
         :groups="groups"
         :loading="loading"
+        preserve-group-order
         placeholder="Buscar APIs, endpoints, paths (ej. dólar, provincias, /live/mep)..."
         :fuse="{
           fuseOptions: {
-            keys: ['label', 'suffix', 'keywords'],
+            keys: [
+              { name: 'label', weight: 2 },
+              { name: 'suffix', weight: 1 },
+              { name: 'keywords', weight: 0.7 },
+            ],
             threshold: 0.35,
             ignoreLocation: true,
           },
-          resultLimit: 40,
+          resultLimit: 60,
         }"
         close
         class="h-[28rem]"
