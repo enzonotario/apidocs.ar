@@ -94,7 +94,7 @@ const PARAM_DEFS: Record<string, Record<string, any>> = {
   calle: {
     name: 'calle',
     in: 'query',
-    description: 'Filtrar por ID o nombre de calle.',
+    description: 'Filtrar por ID numérico de calle de 15 dígitos (ej. `020210100101185`). Para buscar por nombre de calle usá `nombre`.',
     schema: { type: 'string' },
   },
   altura: {

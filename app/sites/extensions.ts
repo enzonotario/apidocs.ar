@@ -397,7 +397,7 @@ export const siteExtensions: Record<string, SiteExtensions> = {
           endpoint: 'cuadras',
           resultKey: 'cuadras',
           title: 'Cuadras',
-          defaultQuery: 'provincia=02&calle=Corrientes&max=20&campos=completo',
+          defaultQuery: 'provincia=02&nombre=Corrientes&max=20&campos=completo',
           columns: [
             { key: 'id', label: 'ID', badge: true },
             { key: 'calle_nombre', label: 'Calle' },
