@@ -1,212 +1,156 @@
-<script setup>
-import { ref, watch, onMounted } from 'vue'
-const { isDark } = useColorTheme()
+<script setup lang="ts">
+import type { GeorefMapMarker } from './GeorefMap.vue'
 
-const provincias = ref([])
-const selectedProvincia = ref('Santa Fe')
-const departamentos = ref([])
-const selectedDepartamento = ref('Rosario')
-const localidadesCensales = ref([])
-const selectedLocalidadCensal = ref('Granadero Baigorria')
-const calles = ref([])
+const PRESETS = [
+  {
+    label: 'Av. Corrientes 1000 (CABA)',
+    direccion: 'Av. Corrientes 1000',
+    provincia: '02',
+    departamento: '',
+  },
+  {
+    label: 'Av. Santa Fe 260 2° C entre Santa Rosa y Colón (Córdoba)',
+    direccion: 'Av. Santa Fe nro 260 2ndo C, entre Santa Rosa y Colón',
+    provincia: 'Córdoba',
+    departamento: 'Capital',
+  },
+  {
+    label: 'Bv. Oroño 800 (Rosario)',
+    direccion: 'Bv. Oroño 800',
+    provincia: 'Santa Fe',
+    departamento: 'Rosario',
+  },
+  {
+    label: 'Av. San Martín 1200 (Mendoza)',
+    direccion: 'Av. San Martín 1200',
+    provincia: 'Mendoza',
+    departamento: 'Capital',
+  },
+]
 
-const perPage = 10
-const currentPage = ref(1)
-const totalPages = ref(1)
-const totalCalles = ref(0)
-
-const direcciones = ref([])
-const direccionInput = ref('Urquiza 400')
-const totalDirecciones = ref(0)
-
-async function fetchProvincias() {
-  const provData = await (await fetch('https://apis.datos.gob.ar/georef/api/provincias?orden=id&aplanar=true&campos=estandar&max=30&inicio=0&exacto=true&formato=json')).json()
-  provincias.value = provData.provincias
-}
-
-async function fetchDepartamentos(provinciaNombre) {
-  const depData = await (await fetch(`https://apis.datos.gob.ar/georef/api/departamentos?provincia=${encodeURIComponent(provinciaNombre)}&orden=id&aplanar=true&campos=completo&max=100&inicio=0&exacto=true&formato=json`)).json()
-  departamentos.value = depData.departamentos
-  if (!departamentos.value.some(d => d.nombre === selectedDepartamento.value)) {
-    selectedDepartamento.value = departamentos.value[0]?.nombre || ''
-  }
-}
-
-async function fetchLocalidadesCensales(provinciaNombre, departamentoNombre) {
-  const locCensalData = await (await fetch(`https://apis.datos.gob.ar/georef/api/localidades-censales?provincia=${encodeURIComponent(provinciaNombre)}&departamento=${encodeURIComponent(departamentoNombre)}&orden=id&aplanar=true&campos=completo&max=100&inicio=0&exacto=true&formato=json`)).json()
-  localidadesCensales.value = locCensalData.localidades_censales
-  if (!localidadesCensales.value.some(l => l.nombre === selectedLocalidadCensal.value)) {
-    selectedLocalidadCensal.value = localidadesCensales.value[0]?.nombre || ''
-  }
-}
-
-async function fetchCalles(page = 1) {
-  if (!selectedProvincia.value || !selectedDepartamento.value || !selectedLocalidadCensal.value) {
-    calles.value = []
-    totalPages.value = 1
-    totalCalles.value = 0
-    return
-  }
-  const inicio = (page - 1) * perPage
-  const url = `https://apis.datos.gob.ar/georef/api/calles?categoria=calle&provincia=${encodeURIComponent(selectedProvincia.value)}&departamento=${encodeURIComponent(selectedDepartamento.value)}&localidad_censal=${encodeURIComponent(selectedLocalidadCensal.value)}&orden=id&aplanar=true&campos=completo&max=${perPage}&inicio=${inicio}&exacto=true&formato=json`
-  const data = await (await fetch(url)).json()
-  calles.value = data.calles || []
-  totalCalles.value = data.total || 0
-  totalPages.value = Math.max(1, Math.ceil(totalCalles.value / perPage))
-}
+const direccionInput = ref(PRESETS[0].direccion)
+const provinciaInput = ref(PRESETS[0].provincia)
+const departamentoInput = ref(PRESETS[0].departamento)
+const direcciones = ref<Record<string, any>[]>([])
+const loading = ref(false)
+const error = ref<string | null>(null)
 
 async function fetchDirecciones() {
-  if (!direccionInput.value || !selectedProvincia.value || !selectedDepartamento.value || !selectedLocalidadCensal.value) {
+  if (!direccionInput.value.trim()) {
     direcciones.value = []
-    totalDirecciones.value = 0
     return
   }
-  const params = new URLSearchParams({
-    direccion: direccionInput.value,
-    provincia: selectedProvincia.value,
-    departamento: selectedDepartamento.value,
-    localidad_censal: selectedLocalidadCensal.value,
-    localidad: selectedLocalidadCensal.value,
-    orden: 'id',
-    aplanar: 'true',
-    campos: 'completo',
-    max: '10',
-    inicio: '0',
-    exacto: 'true',
-    formato: 'json'
-  })
-  const url = `https://apis.datos.gob.ar/georef/api/direcciones?${params.toString()}`
-  const data = await (await fetch(url)).json()
-  direcciones.value = data.direcciones || []
-  totalDirecciones.value = data.total || 0
+  loading.value = true
+  error.value = null
+  try {
+    const params = new URLSearchParams({
+      direccion: direccionInput.value.trim(),
+      aplanar: 'true',
+      campos: 'completo',
+      max: '10',
+      formato: 'json',
+    })
+    if (provinciaInput.value.trim()) params.set('provincia', provinciaInput.value.trim())
+    if (departamentoInput.value.trim()) params.set('departamento', departamentoInput.value.trim())
+
+    const res = await fetch(`https://apis.datos.gob.ar/georef/api/direcciones?${params.toString()}`)
+    const data = await res.json()
+    if (!res.ok) throw new Error(data?.errores?.[0]?.mensaje || `HTTP ${res.status}`)
+    direcciones.value = data.direcciones || []
+  }
+  catch (e: any) {
+    error.value = e?.message || 'Error al normalizar la dirección'
+    direcciones.value = []
+  }
+  finally {
+    loading.value = false
+  }
 }
 
-onMounted(async () => {
-  await fetchProvincias()
-})
+function selectPreset(preset: typeof PRESETS[number]) {
+  direccionInput.value = preset.direccion
+  provinciaInput.value = preset.provincia
+  departamentoInput.value = preset.departamento
+  fetchDirecciones()
+}
 
-watch(selectedProvincia, async (prov) => {
-  if (prov) {
-    currentPage.value = 1
-    await fetchDepartamentos(prov)
-  }
-}, { immediate: true })
+const markers = computed<GeorefMapMarker[]>(() =>
+  direcciones.value
+    .filter(d => typeof d.ubicacion_lat === 'number' && typeof d.ubicacion_lon === 'number')
+    .map(d => ({
+      lat: d.ubicacion_lat,
+      lon: d.ubicacion_lon,
+      title: d.nomenclatura || `${d.calle_nombre} ${d.altura_valor ?? ''}`.trim(),
+      badge: `${d.provincia_nombre || ''}${d.departamento_nombre ? ` · ${d.departamento_nombre}` : ''}`,
+      subtitle: d.piso ? `Piso: ${d.piso}` : undefined,
+      color: '#16a34a',
+    })),
+)
 
-watch(selectedDepartamento, async (dep) => {
-  if (selectedProvincia.value && dep) {
-    currentPage.value = 1
-    await fetchLocalidadesCensales(selectedProvincia.value, dep)
-  }
-}, { immediate: true })
-
-watch(selectedLocalidadCensal, async (loc) => {
-  if (selectedProvincia.value && selectedDepartamento.value && loc) {
-    currentPage.value = 1
-    await fetchCalles(currentPage.value)
-    await fetchDirecciones()
-  }
-}, { immediate: true })
-
-watch(currentPage, async (page) => {
-  await fetchCalles(page)
-})
+onMounted(fetchDirecciones)
 </script>
 
 <template>
-  <div class="relative space-y-4">
-    <ExamplesExampleToolbar>
-      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
-        <UFormField label="Provincia">
-          <USelect v-model="selectedProvincia" :items="provincias.map(p => p.nombre)" class="w-full" />
-        </UFormField>
-        <UFormField v-if="departamentos.length" label="Departamento">
-          <USelect v-model="selectedDepartamento" :items="departamentos.map(d => d.nombre)" class="w-full" />
-        </UFormField>
-        <UFormField v-if="localidadesCensales.length" label="Localidad Censal">
-          <USelect v-model="selectedLocalidadCensal" :items="localidadesCensales.map(l => l.nombre)" class="w-full" />
-        </UFormField>
+  <div class="space-y-4">
+    <ExamplesExampleToolbar :sticky="false">
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-xs font-medium text-muted">Ejemplos reales:</span>
+          <UButton
+            v-for="preset in PRESETS"
+            :key="preset.label"
+            size="xs"
+            color="neutral"
+            variant="subtle"
+            @click="selectPreset(preset)"
+          >
+            {{ preset.label }}
+          </UButton>
+        </div>
+
+        <form class="grid grid-cols-1 gap-3 sm:grid-cols-12 sm:items-end" @submit.prevent="fetchDirecciones">
+          <UFormField label="Dirección" class="sm:col-span-5">
+            <UInput v-model="direccionInput" placeholder="Ej: Av. Corrientes 1000" class="w-full" />
+          </UFormField>
+          <UFormField label="Provincia (opcional)" class="sm:col-span-3">
+            <UInput v-model="provinciaInput" placeholder="Ej: 02, Córdoba" class="w-full" />
+          </UFormField>
+          <UFormField label="Departamento (opcional)" class="sm:col-span-2">
+            <UInput v-model="departamentoInput" placeholder="Ej: Capital" class="w-full" />
+          </UFormField>
+          <div class="sm:col-span-2">
+            <UButton type="submit" label="Normalizar" icon="i-lucide-search" :loading="loading" block />
+          </div>
+        </form>
       </div>
     </ExamplesExampleToolbar>
 
-    <ExamplesExampleDataTable
-      :title="`Calles de ${selectedLocalidadCensal}, ${selectedDepartamento}, ${selectedProvincia}`"
-      :rows="calles"
-      :columns="[
-        { key: 'nombre', label: 'Nombre' },
-        { key: 'nomenclatura', label: 'Nomenclatura' },
-        { key: 'categoria', label: 'Categoría', badge: true },
-        { key: 'fuente', label: 'Fuente', badge: true },
-        { key: 'altura_inicio_izquierda', label: 'Inicio Izq', align: 'right' },
-        { key: 'altura_inicio_derecha', label: 'Inicio Der', align: 'right' },
-        { key: 'altura_fin_izquierda', label: 'Fin Izq', align: 'right' },
-        { key: 'altura_fin_derecha', label: 'Fin Der', align: 'right' },
-        { key: 'departamento_nombre', label: 'Departamento' },
-        { key: 'provincia_nombre', label: 'Provincia' },
-        { key: 'localidad_censal_nombre', label: 'Localidad Censal' },
-      ]"
-      :page-size="25"
-      search-placeholder="Filtrar calles..."
-      empty-message="No hay calles para la selección actual."
+    <SitesGeorefGeorefMap
+      v-if="markers.length > 0"
+      :markers="markers"
+      caption="Direcciones normalizadas y geocodificadas en el mapa"
+      height="340px"
     />
 
-    <div v-if="totalPages > 1" class="flex items-center justify-end gap-3">
-      <UButton
-        label="Anterior"
-        icon="i-lucide-chevron-left"
-        color="neutral"
-        variant="subtle"
-        size="sm"
-        :disabled="currentPage === 1"
-        @click="currentPage--"
-      />
-      <span class="text-sm text-muted">Página {{ currentPage }} de {{ totalPages }}</span>
-      <UButton
-        label="Siguiente"
-        trailing-icon="i-lucide-chevron-right"
-        color="neutral"
-        variant="subtle"
-        size="sm"
-        :disabled="currentPage === totalPages"
-        @click="currentPage++"
-      />
-    </div>
-
-    <UCard variant="outline" :ui="{ body: 'p-4 sm:p-5 space-y-3' }">
-      <h3 class="!m-0 text-base font-semibold">
-        Buscar Direcciones
-      </h3>
-      <div class="flex flex-row items-center gap-2">
-        <UInput
-          v-model="direccionInput"
-          placeholder="Ej: Urquiza 400"
-          icon="i-lucide-search"
-          class="max-w-sm flex-1"
-          @keyup.enter="fetchDirecciones"
-        />
-        <UButton
-          label="Buscar"
-          icon="i-lucide-search"
-          @click="fetchDirecciones"
-        />
-      </div>
-    </UCard>
+    <ExamplesExampleError v-if="error" :message="error" @retry="fetchDirecciones" />
 
     <ExamplesExampleDataTable
+      v-else
       title="Direcciones normalizadas"
       :rows="direcciones"
+      :loading="loading"
       :columns="[
         { key: 'nomenclatura', label: 'Nomenclatura' },
         { key: 'calle_nombre', label: 'Calle' },
         { key: 'altura_valor', label: 'Altura', align: 'right' },
+        { key: 'piso', label: 'Piso' },
         { key: 'departamento_nombre', label: 'Departamento' },
-        { key: 'provincia_nombre', label: 'Provincia' },
-        { key: 'localidad_censal_nombre', label: 'Localidad Censal' },
-        { key: 'ubicacion_lat', label: 'Lat', align: 'right', format: (v) => (typeof v === 'number' ? v.toFixed(5) : String(v ?? '—')) },
-        { key: 'ubicacion_lon', label: 'Lon', align: 'right', format: (v) => (typeof v === 'number' ? v.toFixed(5) : String(v ?? '—')) },
-        { key: 'fuente', label: 'Fuente', badge: true },
+        { key: 'provincia_nombre', label: 'Provincia', badge: true },
+        { key: 'ubicacion_lat', label: 'Lat', align: 'right', format: (v: any) => (typeof v === 'number' ? v.toFixed(5) : '—') },
+        { key: 'ubicacion_lon', label: 'Lon', align: 'right', format: (v: any) => (typeof v === 'number' ? v.toFixed(5) : '—') },
       ]"
       search-placeholder="Filtrar direcciones..."
-      empty-message="No hay direcciones para la búsqueda actual."
+      empty-message="No se encontraron direcciones para la búsqueda actual."
     />
   </div>
 </template>

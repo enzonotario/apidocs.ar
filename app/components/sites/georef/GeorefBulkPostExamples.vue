@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { TableColumn } from '~/components/examples/ExampleDataTable.vue'
+import type { GeorefMapMarker } from './GeorefMap.vue'
 
 const props = defineProps<{
   resource: string
@@ -64,6 +65,23 @@ const tableColumns = computed<TableColumn[]>(() => [
   ...props.columns,
 ])
 
+const markers = computed<GeorefMapMarker[]>(() =>
+  flatRows.value
+    .map((r) => {
+      const lat = Number(r.lat)
+      const lon = Number(r.lon)
+      if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null
+      return {
+        lat,
+        lon,
+        title: r.nomenclatura || r.nombre_completo || r.nombre || r.provincia_nombre || r._consulta,
+        badge: `${r._consulta}${r.provincia_nombre ? ` · ${r.provincia_nombre}` : ''}`,
+        subtitle: r.departamento_nombre || r.municipio_nombre || undefined,
+      }
+    })
+    .filter((m): m is GeorefMapMarker => m !== null),
+)
+
 const stats = computed(() => [
   { label: 'Consultas en el lote', value: batches.value.length, icon: 'i-lucide-layers' },
   { label: 'Resultados totales', value: flatRows.value.length, icon: 'i-lucide-map-pin' },
@@ -101,6 +119,12 @@ onMounted(runBulkQuery)
 
     <template v-else>
       <ExamplesExampleStatsGrid :items="stats" :columns="2" />
+      <SitesGeorefGeorefMap
+        v-if="markers.length > 0"
+        :markers="markers"
+        :caption="`Resultados georreferenciados del lote (POST /${resource})`"
+        height="340px"
+      />
       <ExamplesExampleDataTable
         :title="title"
         :rows="flatRows"
