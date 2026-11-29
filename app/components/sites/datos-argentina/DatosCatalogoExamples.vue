@@ -12,7 +12,7 @@ async function fetchList() {
   loading.value = true
   error.value = null
   try {
-    const res = await fetch(`https://datos.gob.ar/api/3/action/${props.action}?all_fields=true`)
+    const res = await fetch(`/_proxy/datos-gob-ar/api/3/action/${props.action}?all_fields=true`)
     const data = await res.json()
     if (!res.ok || !data.success) throw new Error(data?.error?.message || `HTTP ${res.status}`)
     rows.value = (data.result || []).map((item: any) => ({

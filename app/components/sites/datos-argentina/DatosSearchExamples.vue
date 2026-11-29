@@ -16,7 +16,7 @@ async function fetchDatasets() {
       rows: '20',
       sort: 'score desc, metadata_modified desc',
     })
-    const res = await fetch(`https://datos.gob.ar/api/3/action/package_search?${params.toString()}`)
+    const res = await fetch(`/_proxy/datos-gob-ar/api/3/action/package_search?${params.toString()}`)
     const data = await res.json()
     if (!res.ok || !data.success) throw new Error(data?.error?.message || `HTTP ${res.status}`)
     total.value = data.result?.count ?? 0

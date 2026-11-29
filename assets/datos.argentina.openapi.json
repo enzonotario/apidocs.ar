@@ -7,8 +7,12 @@
   },
   "servers": [
     {
+      "url": "https://datos.argentina.apidocs.ar/_proxy/datos-gob-ar/api/3/action",
+      "description": "Proxy de apidocs.ar (permite probar desde el navegador; mismo contenido que datos.gob.ar)"
+    },
+    {
       "url": "https://datos.gob.ar/api/3/action",
-      "description": "Portal Nacional de Datos Abiertos (datos.gob.ar)"
+      "description": "Portal Nacional de Datos Abiertos (datos.gob.ar) — directo, sin CORS desde navegadores"
     }
   ],
   "tags": [
