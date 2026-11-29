@@ -91,27 +91,11 @@ export const sites: SiteConfig[] = [
     mode: 'multi-page',
   },
   {
-    name: 'Datos Argentina',
-    description: 'API CKAN v3 del Portal Nacional de Datos Abiertos (datos.gob.ar)',
-    subdomain: 'datos.argentina',
-    specFile: 'datos.argentina.openapi.json',
-    tags: ['Argentina'],
-    mode: 'multi-page',
-  },
-  {
     name: 'USIG Buenos Aires',
     description: 'Normalizador de direcciones y Datos Útiles de CABA/AMBA (GCBA)',
     subdomain: 'usig.buenosaires',
     specFile: 'usig.buenosaires.openapi.json',
     tags: ['Buenos Aires'],
-    mode: 'multi-page',
-  },
-  {
-    name: 'Transporte Buenos Aires',
-    description: 'Colectivos GTFS-RT, Subtes, Ecobici y Tránsito en vivo (GCBA)',
-    subdomain: 'transporte.buenosaires',
-    specFile: 'transporte.buenosaires.openapi.json',
-    tags: ['Buenos Aires', 'Transporte'],
     mode: 'multi-page',
   },
   {
