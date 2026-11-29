@@ -1,0 +1,140 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Servicio Meteorológico Nacional (SMN)",
+    "version": "1.0.0",
+    "description": "API pública del **Servicio Meteorológico Nacional de Argentina (SMN)** (`ws.smn.gob.ar`). Permite consultar el estado actual del tiempo en todas las estaciones meteorológicas del país y el pronóstico extendido por ciudad, sin necesidad de API key.\n\n- **Sin autenticación** (`GET` directo en JSON).\n- **Cobertura:** más de 200 estaciones y localidades en las 24 jurisdicciones argentinas, con coordenadas `lat`/`lon` listas para visualizar en mapa."
+  },
+  "servers": [
+    {
+      "url": "https://ws.smn.gob.ar",
+      "description": "Servidor oficial del Servicio Meteorológico Nacional"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Tiempo actual",
+      "description": "Estado meteorológico actual en todas las estaciones de Argentina."
+    },
+    {
+      "name": "Pronóstico",
+      "description": "Pronóstico diario por localidad para los próximos días."
+    }
+  ],
+  "paths": {
+    "/map_items/weather": {
+      "get": {
+        "operationId": "get-smn-weather",
+        "summary": "Estado actual del tiempo en Argentina",
+        "description": "Retorna el estado meteorológico actual de todas las estaciones oficiales del SMN en Argentina: temperatura, sensación térmica, humedad, presión, visibilidad, viento, descripción y coordenadas geográficas.",
+        "tags": ["Tiempo actual"],
+        "responses": {
+          "200": {
+            "description": "Listado de estaciones con condiciones actuales",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WeatherStation"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/map_items/forecast/{day}": {
+      "get": {
+        "operationId": "get-smn-forecast",
+        "summary": "Pronóstico por día para todo el país",
+        "description": "Retorna el pronóstico meteorológico para todas las localidades del país para el día indicado (`1` = hoy, `2` = mañana, `3` = pasado mañana), incluyendo temperaturas y descripciones para la mañana y la tarde.",
+        "tags": ["Pronóstico"],
+        "parameters": [
+          {
+            "name": "day",
+            "in": "path",
+            "required": true,
+            "description": "Número de día del pronóstico (`1` = hoy, `2` = mañana, `3` = pasado mañana).",
+            "schema": {
+              "type": "integer",
+              "enum": [1, 2, 3],
+              "default": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Listado de localidades con pronóstico del día seleccionado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ForecastStation"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "WeatherStation": {
+        "type": "object",
+        "properties": {
+          "_id": { "type": "string" },
+          "lid": { "type": "integer", "description": "ID de localidad SMN" },
+          "fid": { "type": "integer", "description": "ID de pronóstico" },
+          "int_number": { "type": "integer", "description": "Número OMM de la estación" },
+          "name": { "type": "string", "example": "Salta" },
+          "province": { "type": "string", "example": "Salta" },
+          "lat": { "type": "string", "example": "-24.82840729" },
+          "lon": { "type": "string", "example": "-65.42250824" },
+          "updated": { "type": "integer", "description": "Timestamp Unix de última actualización" },
+          "weather": {
+            "type": "object",
+            "properties": {
+              "temp": { "type": "number", "example": 25.2 },
+              "tempDesc": { "type": "string", "example": "25.2ºC" },
+              "st": { "type": ["number", "null"], "description": "Sensación térmica" },
+              "humidity": { "type": "number", "example": 48 },
+              "pressure": { "type": ["number", "null"], "example": 1013.2 },
+              "visibility": { "type": ["number", "null"], "example": 15 },
+              "wind_speed": { "type": ["number", "null"], "example": 18 },
+              "wing_deg": { "type": "string", "example": "Noreste" },
+              "description": { "type": "string", "example": "Algo nublado" },
+              "id": { "type": "integer" }
+            }
+          }
+        }
+      },
+      "ForecastStation": {
+        "type": "object",
+        "properties": {
+          "_id": { "type": "string" },
+          "lid": { "type": "integer" },
+          "name": { "type": "string", "example": "Tunuyan" },
+          "province": { "type": "string", "example": "Mendoza" },
+          "lat": { "type": "string", "example": "-33.58210373" },
+          "lon": { "type": "string", "example": "-69.02268982" },
+          "updated": { "type": "integer" },
+          "weather": {
+            "type": "object",
+            "properties": {
+              "day": { "type": "integer", "example": 1 },
+              "morning_temp": { "type": "number", "example": 14 },
+              "morning_desc": { "type": "string", "example": "Cielo parcialmente nublado." },
+              "afternoon_temp": { "type": "number", "example": 22 },
+              "afternoon_desc": { "type": "string", "example": "Nubosidad variable." }
+            }
+          }
+        }
+      }
+    }
+  }
+}

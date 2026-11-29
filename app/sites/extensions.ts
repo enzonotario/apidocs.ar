@@ -27,6 +27,8 @@ const TrenesInfra = defineAsyncComponent(() => import('~/components/sites/trenes
 const GeorefBulkPost = defineAsyncComponent(() => import('~/components/sites/georef/GeorefBulkPostExamples.vue'))
 const GeorefV2 = defineAsyncComponent(() => import('~/components/sites/georef/GeorefV2Examples.vue'))
 const IolExplorer = defineAsyncComponent(() => import('~/components/sites/iol/IolOperationExplorer.vue'))
+const DatosCatalogo = defineAsyncComponent(() => import('~/components/sites/datos-argentina/DatosCatalogoExamples.vue'))
+const TransporteBaExplorer = defineAsyncComponent(() => import('~/components/sites/transporte-ba/TransporteBaExplorer.vue'))
 
 const fmtArs = (v: any) => (v != null && v !== '' ? `$${Number(v).toLocaleString('es-AR')}` : '—')
 const fmtPct = (v: any) => (v != null && v !== '' ? `${Number(v).toLocaleString('es-AR', { maximumFractionDigits: 2 })}%` : '—')
@@ -545,6 +547,67 @@ export const siteExtensions: Record<string, SiteExtensions> = {
       Titulos_PanelesPorInstrumento: { component: IolExplorer, props: { kind: 'paneles' } },
       Titulos_Cotizacion: { component: IolExplorer, props: { kind: 'cotizacion' } },
       Titulos_CotizacionSerieHistorica: { component: IolExplorer, props: { kind: 'serieHistorica' } },
+    },
+  },
+
+  'smn.argentina': {
+    examples: {
+      'get-smn-weather': asyncEntry(() => import('~/components/sites/smn/SmnWeatherExamples.vue')),
+      'get-smn-forecast': asyncEntry(() => import('~/components/sites/smn/SmnForecastExamples.vue')),
+    },
+  },
+
+  'usig.buenosaires': {
+    examples: {
+      'get-usig-normalizar': asyncEntry(() => import('~/components/sites/usig/UsigNormalizarExamples.vue')),
+      'get-usig-datos-utiles': asyncEntry(() => import('~/components/sites/usig/UsigDatosUtilesExamples.vue')),
+    },
+  },
+
+  'datos.argentina': {
+    examples: {
+      'get-datos-package-search': asyncEntry(() => import('~/components/sites/datos-argentina/DatosSearchExamples.vue')),
+      'get-datos-organization-list': {
+        component: DatosCatalogo,
+        props: { action: 'organization_list', title: 'Organismos publicadores en datos.gob.ar' },
+      },
+      'get-datos-group-list': {
+        component: DatosCatalogo,
+        props: { action: 'group_list', title: 'Temáticas oficiales de datos.gob.ar' },
+      },
+    },
+  },
+
+  'transporte.buenosaires': {
+    examples: {
+      'get-transporte-colectivos-simple': {
+        component: TransporteBaExplorer,
+        props: { endpoint: '/colectivos/vehiclePositionsSimple', title: 'Posiciones de Colectivos' },
+      },
+      'get-transporte-colectivos-gtfs': {
+        component: TransporteBaExplorer,
+        props: { endpoint: '/colectivos/vehiclePositions', title: 'Colectivos GTFS-RT', extraQuery: 'json=1' },
+      },
+      'get-transporte-subtes-forecast': {
+        component: TransporteBaExplorer,
+        props: { endpoint: '/subtes/forecastGTFS', title: 'Pronóstico de Subtes', extraQuery: 'json=1' },
+      },
+      'get-transporte-ecobici-stations': {
+        component: TransporteBaExplorer,
+        props: { endpoint: '/ecobici/gbfs/stationInformation', title: 'Estaciones Ecobici' },
+      },
+      'get-transporte-ecobici-status': {
+        component: TransporteBaExplorer,
+        props: { endpoint: '/ecobici/gbfs/stationStatus', title: 'Disponibilidad Ecobici' },
+      },
+      'get-transporte-ecobici-system': {
+        component: TransporteBaExplorer,
+        props: { endpoint: '/ecobici/gbfs/systemInformation', title: 'Sistema Ecobici' },
+      },
+      'get-transporte-transito-cortes': {
+        component: TransporteBaExplorer,
+        props: { endpoint: '/transito/v1/cortes', title: 'Cortes de Tránsito' },
+      },
     },
   },
 }

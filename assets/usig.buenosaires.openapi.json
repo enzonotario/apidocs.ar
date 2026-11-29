@@ -1,0 +1,176 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "USIG — Buenos Aires (GCBA)",
+    "version": "1.0.0",
+    "description": "APIs públicas de la **Unidad de Sistemas de Información Geográfica (USIG)** del Gobierno de la Ciudad Autónoma de Buenos Aires.\n\n- **Normalizador de Direcciones** (`servicios.usig.buenosaires.gob.ar/normalizar`): valida, normaliza y geocodifica direcciones y esquinas de CABA y partidos del AMBA.\n- **Datos Útiles** (`datosabiertos-usig-apis.buenosaires.gob.ar/datos_utiles`): a partir de una dirección o coordenadas `x`/`y` (lon/lat) en CABA, devuelve barrio, comuna, comisaría, hospital, región sanitaria, distrito escolar, sección catastral y zonificación.\n- **Sin autenticación**, uso público gratuito."
+  },
+  "servers": [
+    {
+      "url": "https://servicios.usig.buenosaires.gob.ar",
+      "description": "Normalizador USIG (CABA y AMBA)"
+    },
+    {
+      "url": "https://datosabiertos-usig-apis.buenosaires.gob.ar",
+      "description": "Datos Útiles USIG (CABA)"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Normalización",
+      "description": "Normalización y geocodificación de direcciones y esquinas en CABA y GBA."
+    },
+    {
+      "name": "Datos Útiles",
+      "description": "Información administrativa, de salud, seguridad y catastro para una ubicación en CABA."
+    }
+  ],
+  "paths": {
+    "/normalizar/": {
+      "get": {
+        "operationId": "get-usig-normalizar",
+        "summary": "Normalizar y geocodificar direcciones",
+        "description": "Normaliza un texto de dirección o intersección en CABA y partidos del AMBA, devolviendo código de calle, altura, partido, localidad y coordenadas WGS84 (`x` = longitud, `y` = latitud).",
+        "tags": ["Normalización"],
+        "servers": [
+          {
+            "url": "https://servicios.usig.buenosaires.gob.ar"
+          }
+        ],
+        "parameters": [
+          {
+            "name": "direccion",
+            "in": "query",
+            "required": true,
+            "description": "Texto libre con la dirección o intersección (ej. `Corrientes 1000`, `Callao y Santa Fe`, `Rivadavia 5000, CABA`).",
+            "schema": { "type": "string", "example": "Corrientes 1000" }
+          },
+          {
+            "name": "geocodificar",
+            "in": "query",
+            "required": false,
+            "description": "Incluir coordenadas `x`/`y` (longitud/latitud) en cada resultado.",
+            "schema": { "type": "boolean", "default": true }
+          },
+          {
+            "name": "maxOptions",
+            "in": "query",
+            "required": false,
+            "description": "Cantidad máxima de coincidencias a retornar.",
+            "schema": { "type": "integer", "default": 10 }
+          },
+          {
+            "name": "srid",
+            "in": "query",
+            "required": false,
+            "description": "Sistema de referencia espacial (`4326` para lat/lon WGS84).",
+            "schema": { "type": "integer", "default": 4326 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de direcciones normalizadas",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "direccionesNormalizadas": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "direccion": { "type": "string", "example": "CORRIENTES AV. 1000, CABA" },
+                          "nombre_calle": { "type": "string", "example": "CORRIENTES AV." },
+                          "altura": { "type": ["integer", "null"], "example": 1000 },
+                          "cod_calle": { "type": "integer", "example": 3174 },
+                          "nombre_partido": { "type": "string", "example": "CABA" },
+                          "nombre_localidad": { "type": "string", "example": "CABA" },
+                          "tipo": { "type": "string", "example": "calle_altura" },
+                          "coordenadas": {
+                            "type": "object",
+                            "properties": {
+                              "srid": { "type": "integer", "example": 4326 },
+                              "x": { "type": ["string", "number"], "example": "-58.381276" },
+                              "y": { "type": ["string", "number"], "example": "-34.603767" }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datos_utiles/": {
+      "get": {
+        "operationId": "get-usig-datos-utiles",
+        "summary": "Datos útiles por coordenadas o calle y altura",
+        "description": "Devuelve barrio, comuna, comisaría, comisaría vecinal, hospital de referencia, región sanitaria, distrito escolar, sección catastral y código urbanístico para un punto dentro de CABA.",
+        "tags": ["Datos Útiles"],
+        "servers": [
+          {
+            "url": "https://datosabiertos-usig-apis.buenosaires.gob.ar"
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x",
+            "in": "query",
+            "required": false,
+            "description": "Longitud WGS84 (ej. `-58.3816`). Usar junto con `y`.",
+            "schema": { "type": "number", "example": -58.3816 }
+          },
+          {
+            "name": "y",
+            "in": "query",
+            "required": false,
+            "description": "Latitud WGS84 (ej. `-34.6037`). Usar junto con `x`.",
+            "schema": { "type": "number", "example": -34.6037 }
+          },
+          {
+            "name": "calle",
+            "in": "query",
+            "required": false,
+            "description": "Nombre de calle en CABA (alternativa a `x`/`y`, usar junto con `altura`).",
+            "schema": { "type": "string", "example": "Corrientes Av." }
+          },
+          {
+            "name": "altura",
+            "in": "query",
+            "required": false,
+            "description": "Altura numérica de la calle en CABA.",
+            "schema": { "type": "integer", "example": 1000 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Información territorial y de servicios del punto consultado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "barrio": { "type": "string", "example": "San Nicolas" },
+                    "comuna": { "type": "string", "example": "Comuna 1" },
+                    "comisaria": { "type": "string", "example": "3" },
+                    "comisaria_vecinal": { "type": "string", "example": "1B" },
+                    "area_hospitalaria": { "type": "string", "example": "HTAL. DR. J.M. RAMOS MEJÍA" },
+                    "region_sanitaria": { "type": "string", "example": "I (Este)" },
+                    "distrito_escolar": { "type": "string", "example": "Distrito Escolar I" },
+                    "seccion_catastral": { "type": "string", "example": "05" },
+                    "codigo_de_planeamiento_urbano": { "type": "string", "example": "C1" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
