@@ -39,6 +39,7 @@ export default defineNuxtConfig({
       opinaUrl: 'https://opina.enzonotario.me',
       opinaKey: 'pk_oyceplvcjd8sp0yr',
       opinaCsatSurveyId: 'srv_pgg5jibk24n6cvju',
+      cartoApiKey: 'cb1_5i4p_1_5e9cf83c791f97d0a77758b4',
     },
   },
 

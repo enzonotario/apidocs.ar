@@ -36,6 +36,7 @@ const emit = defineEmits<{
 }>()
 
 const { isDark } = useColorTheme()
+const runtimeConfig = useRuntimeConfig()
 const mapEl = ref<HTMLElement | null>(null)
 
 let L: typeof import('leaflet') | null = null
@@ -52,9 +53,11 @@ function escapeHtml(value: string) {
 }
 
 function getTileUrl(dark: boolean) {
+  const key = runtimeConfig.public.cartoApiKey
+  const qs = key ? `?key=${encodeURIComponent(key)}` : ''
   return dark
-    ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-    : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'
+    ? `https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png${qs}`
+    : `https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png${qs}`
 }
 
 function syncTiles() {
@@ -64,7 +67,6 @@ function syncTiles() {
   }
   tileLayer = L.tileLayer(getTileUrl(isDark.value), {
     attribution: '&copy; OpenStreetMap &copy; CARTO',
-    subdomains: 'abcd',
     maxZoom: 19,
   }).addTo(map)
 }
