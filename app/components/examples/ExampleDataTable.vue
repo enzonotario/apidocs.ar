@@ -76,8 +76,8 @@ function cellValue(col: TableColumn, row: Record<string, any>) {
 </script>
 
 <template>
-  <UCard variant="outline" :ui="{ body: 'p-4 sm:p-5 space-y-4' }">
-    <div class="flex flex-wrap items-center justify-between gap-3">
+  <UCard variant="outline" :ui="{ body: 'p-0! space-y-4' }">
+    <div class="p-4 sm:p-5 pb-0! flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-2">
         <h3 v-if="title" class="!my-0 text-base font-semibold">
           {{ title }}
@@ -107,7 +107,7 @@ function cellValue(col: TableColumn, row: Record<string, any>) {
       :loading="loading"
       :empty="emptyMessage"
       :ui="{
-        root: 'overflow-x-auto',
+        root: 'overflow-x-auto mb-0',
         th: 'py-2.5 px-3 text-xs uppercase',
         td: 'py-2.5 px-3 text-sm',
       }"
@@ -135,7 +135,7 @@ function cellValue(col: TableColumn, row: Record<string, any>) {
 
     <div
       v-if="totalPages > 1"
-      class="flex items-center justify-between border-t border-[var(--vp-c-divider,#e2e2e3)] pt-3 text-xs text-[var(--vp-c-text-2,#67676c)]"
+      class="px-2 py-1! flex items-center justify-between border-t border-[var(--vp-c-divider,#e2e2e3)] pt-3 text-xs text-[var(--vp-c-text-2,#67676c)]"
     >
       <span>Página {{ page }} de {{ totalPages }}</span>
       <div class="flex items-center gap-2">
