@@ -16,7 +16,7 @@ export default defineEventHandler(async (event) => {
       '',
       '## APIs disponibles',
       '',
-      ...sites.map(s => `- [${s.name}](https://${s.subdomain}.${rootDomain}): ${s.description} (OpenAPI: https://${s.subdomain}.${rootDomain}/openapi.json)`),
+      ...sites.map(s => `- [${s.name}](https://${s.subdomain}.${rootDomain}/llms.txt): ${s.description} ([llms-full.txt](https://${s.subdomain}.${rootDomain}/llms-full.txt) · [OpenAPI](https://${s.subdomain}.${rootDomain}/openapi.json))`),
       '',
     ]
     return lines.join('\n')

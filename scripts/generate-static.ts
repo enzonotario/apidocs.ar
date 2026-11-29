@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import fs from 'fs-extra'
 import { useSidebar } from 'v-openapi'
+import { generateLlmsFiles } from 'vitepress-openapi'
 import { sites } from '../shared/sites/registry.ts'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
@@ -126,13 +127,14 @@ async function main() {
       await writeRoute(tenantDir, '/', host, 'index.html')
       await writeRoute(tenantDir, '/openapi.json', host, 'openapi.json')
       await writeRoute(tenantDir, '/api/spec', host, 'api/spec')
-      await writeRoute(tenantDir, '/llms.txt', host, 'llms.txt')
-      count += 4
+      count += 3
+
+      const spec = await fs.readJson(join(specsDir, site.specFile))
+      const opLinks: string[] = []
 
       if (site.mode === 'multi-page') {
-        const spec = await fs.readJson(join(specsDir, site.specFile))
         const groups = useSidebar({ spec, linkPrefix: '/operations/' }).generateSidebarGroups()
-        const opLinks = [...collectOperationLinks(groups)]
+        opLinks.push(...collectOperationLinks(groups))
 
         for (const link of opLinks) {
           const opId = link.slice('/operations/'.length)
@@ -141,6 +143,21 @@ async function main() {
           count++
         }
       }
+
+      const llmsFiles = await generateLlmsFiles(
+        {
+          outDir: tenantDir,
+          pages: ['index', ...opLinks.map(link => link.slice(1))],
+          site: { base: '/' },
+        },
+        {
+          spec,
+          operationRoute: 'operations/{operationId}',
+          introductionRoute: 'index',
+          openapiUrl: `https://${host}/openapi.json`,
+        },
+      )
+      count += llmsFiles.length
 
       totalPages += count
       console.log(`✓ ${site.subdomain} (${host}) — ${count} files`)
