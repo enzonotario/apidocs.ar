@@ -111,7 +111,7 @@ export const sites: SiteConfig[] = [
     description: 'Servicios geográficos ArcGIS REST de la Provincia de Mendoza (salud, educación, transporte y territorio)',
     subdomain: 'ide-mendoza',
     specFile: 'ide-mendoza.openapi.json',
-    tags: ['Provincias', 'Mendoza'],
+    tags: ['Mendoza'],
     mode: 'multi-page',
   },
   {
@@ -119,7 +119,7 @@ export const sites: SiteConfig[] = [
     description: 'Servicios geográficos y catastrales ArcGIS REST de la Provincia de Río Negro',
     subdomain: 'ide-rionegro',
     specFile: 'ide-rionegro.openapi.json',
-    tags: ['Provincias', 'Río Negro'],
+    tags: ['Río Negro'],
     mode: 'multi-page',
   },
   {
@@ -127,7 +127,7 @@ export const sites: SiteConfig[] = [
     description: 'Servicios geográficos y catastrales ArcGIS REST de la Provincia del Neuquén',
     subdomain: 'catastro-neuquen',
     specFile: 'catastro-neuquen.openapi.json',
-    tags: ['Provincias', 'Neuquén'],
+    tags: ['Neuquén'],
     mode: 'multi-page',
   },
   {
