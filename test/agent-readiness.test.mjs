@@ -291,5 +291,15 @@ describe('Nginx production config & static bundle agent readiness', { skip: !has
     const openapi = await request(port, '/openapi.json', { host: 'apidocs.ar' })
     assert.equal(openapi.status, 200)
     assert.equal(JSON.parse(openapi.body).openapi, '3.1.0')
+
+    const searchPortal = await request(port, '/search-index.json', { host: 'apidocs.ar' })
+    assert.equal(searchPortal.status, 200)
+    const searchData = JSON.parse(searchPortal.body)
+    assert.ok(searchData.sites.length >= 12)
+    assert.ok(searchData.operations.length >= 80)
+
+    const searchSub = await request(port, '/search-index.json', { host: 'data912.apidocs.ar' })
+    assert.equal(searchSub.status, 200)
+    assert.equal(JSON.parse(searchSub.body).sites.length, searchData.sites.length)
   })
 })

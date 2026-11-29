@@ -150,7 +150,10 @@ async function main() {
   try {
     await waitForServer(ROOT_DOMAIN)
 
-    // 1. Prerender portal
+    // 1. Prerender shared global search index (available on portal and all subdomains)
+    await writeRoute(sharedDir, '/search-index.json', ROOT_DOMAIN, 'search-index.json')
+
+    // 2. Prerender portal
     const portalDir = join(sitesOutDir, 'portal')
     await writeRoute(portalDir, '/', ROOT_DOMAIN, 'index.html')
     await writeRoute(portalDir, '/index.md', ROOT_DOMAIN, 'index.md')

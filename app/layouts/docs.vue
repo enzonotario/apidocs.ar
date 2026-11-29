@@ -44,7 +44,8 @@ const homeLink = computed(() => {
           </NuxtLink>
         </div>
 
-        <nav class="flex items-center gap-4 text-sm">
+        <nav class="flex items-center gap-3 text-sm sm:gap-4">
+          <GlobalSearch />
           <a
             :href="getPortalHref()"
             class="text-[var(--vp-c-text-2,#67676c)] transition-colors hover:text-[var(--vp-c-text-1,#3c3c43)]"
