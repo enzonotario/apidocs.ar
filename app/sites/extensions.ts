@@ -25,6 +25,7 @@ const DeudoresExplorer = defineAsyncComponent(() => import('~/components/sites/d
 const TransparenciaProduct = defineAsyncComponent(() => import('~/components/sites/regimen-transparencia/TransparenciaProductExamples.vue'))
 const TrenesInfra = defineAsyncComponent(() => import('~/components/sites/trenes/TrenesInfraExamples.vue'))
 const GeorefBulkPost = defineAsyncComponent(() => import('~/components/sites/georef/GeorefBulkPostExamples.vue'))
+const GeorefV2 = defineAsyncComponent(() => import('~/components/sites/georef/GeorefV2Examples.vue'))
 const IolExplorer = defineAsyncComponent(() => import('~/components/sites/iol/IolOperationExplorer.vue'))
 
 const fmtArs = (v: any) => (v != null && v !== '' ? `$${Number(v).toLocaleString('es-AR')}` : '—')
@@ -328,6 +329,126 @@ export const siteExtensions: Record<string, SiteExtensions> = {
             { key: 'municipio_nombre', label: 'Municipio' },
             { key: 'lat', label: 'Lat', align: 'right' },
             { key: 'lon', label: 'Lon', align: 'right' },
+          ],
+        },
+      },
+      'get-v2-aglomerados': {
+        component: GeorefV2,
+        props: {
+          endpoint: 'aglomerados',
+          resultKey: 'aglomerados',
+          title: 'Aglomerados urbanos (INDEC)',
+          defaultQuery: 'max=20&campos=completo',
+          columns: [
+            { key: 'id', label: 'ID', badge: true },
+            { key: 'nombre', label: 'Aglomerado' },
+            { key: 'fuente', label: 'Fuente' },
+          ],
+        },
+      },
+      'get-v2-fracciones-censales': {
+        component: GeorefV2,
+        props: {
+          endpoint: 'fracciones-censales',
+          resultKey: 'fracciones_censales',
+          title: 'Fracciones censales',
+          defaultQuery: 'provincia=02&max=20&campos=completo',
+          columns: [
+            { key: 'id', label: 'ID', badge: true },
+            { key: 'provincia_nombre', label: 'Provincia' },
+            { key: 'departamento_nombre', label: 'Departamento / Comuna' },
+            { key: 'fuente', label: 'Fuente' },
+          ],
+        },
+      },
+      'get-v2-radios-censales': {
+        component: GeorefV2,
+        props: {
+          endpoint: 'radios-censales',
+          resultKey: 'radios_censales',
+          title: 'Radios censales',
+          defaultQuery: 'provincia=02&max=20&campos=completo',
+          columns: [
+            { key: 'id', label: 'ID', badge: true },
+            { key: 'categoria', label: 'Categoría', badge: true },
+            { key: 'provincia_nombre', label: 'Provincia' },
+            { key: 'departamento_nombre', label: 'Departamento / Comuna' },
+          ],
+        },
+      },
+      'get-v2-gobiernos-locales': {
+        component: GeorefV2,
+        props: {
+          endpoint: 'gobiernos-locales',
+          resultKey: 'gobiernos_locales',
+          title: 'Gobiernos locales',
+          defaultQuery: 'provincia=54&max=20&campos=completo',
+          columns: [
+            { key: 'id', label: 'ID', badge: true },
+            { key: 'nombre_completo', label: 'Gobierno local' },
+            { key: 'categoria', label: 'Categoría', badge: true },
+            { key: 'provincia_nombre', label: 'Provincia' },
+          ],
+        },
+      },
+      'get-v2-cuadras': {
+        component: GeorefV2,
+        props: {
+          endpoint: 'cuadras',
+          resultKey: 'cuadras',
+          title: 'Cuadras',
+          defaultQuery: 'provincia=02&calle=Corrientes&max=20&campos=completo',
+          columns: [
+            { key: 'id', label: 'ID', badge: true },
+            { key: 'calle_nombre', label: 'Calle' },
+            { key: 'altura_rango', label: 'Alturas', align: 'right' },
+          ],
+        },
+      },
+      'get-v2-establecimientos-educativos': {
+        component: GeorefV2,
+        props: {
+          endpoint: 'establecimientos-educativos',
+          resultKey: 'establecimientos_educativos',
+          title: 'Establecimientos educativos',
+          defaultQuery: 'provincia=02&max=20&campos=completo',
+          columns: [
+            { key: 'id', label: 'CUE', badge: true },
+            { key: 'nombre', label: 'Establecimiento' },
+            { key: 'gestion', label: 'Gestión', badge: true },
+            { key: 'domicilio', label: 'Domicilio' },
+            { key: 'provincia_nombre', label: 'Provincia' },
+          ],
+        },
+      },
+      'get-v2-instituciones-universitarias': {
+        component: GeorefV2,
+        props: {
+          endpoint: 'instituciones-universitarias',
+          resultKey: 'instituciones_universitarias',
+          title: 'Instituciones universitarias',
+          defaultQuery: 'universidad=Buenos Aires&max=20&campos=completo',
+          columns: [
+            { key: 'id', label: 'ID', badge: true },
+            { key: 'universidad', label: 'Universidad' },
+            { key: 'unidad_academica', label: 'Unidad académica' },
+            { key: 'gestion', label: 'Gestión', badge: true },
+            { key: 'provincia_nombre', label: 'Provincia' },
+          ],
+        },
+      },
+      'get-v2-establecimientos-cercanos': {
+        component: GeorefV2,
+        props: {
+          endpoint: 'establecimientos-cercanos',
+          resultKey: 'establecimientos_cercanos',
+          title: 'Establecimientos cercanos al Obelisco',
+          defaultQuery: 'lat=-34.6037&lon=-58.3816&distancia=1500&max=20&campos=completo',
+          columns: [
+            { key: 'nombre', label: 'Establecimiento' },
+            { key: 'tipo_establecimiento', label: 'Tipo', badge: true },
+            { key: 'domicilio', label: 'Domicilio' },
+            { key: 'distancia_m', label: 'Distancia', align: 'right' },
           ],
         },
       },
