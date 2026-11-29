@@ -36,6 +36,9 @@ export default defineNuxtConfig({
       rootDomain: 'apidocs.ar',
       allowQueryOverride: true,
       gaId: process.env.NODE_ENV === 'production' ? 'G-4RPLQ59LN8' : '',
+      opinaUrl: 'https://opina.enzonotario.me',
+      opinaKey: 'pk_oyceplvcjd8sp0yr',
+      opinaCsatSurveyId: 'srv_pgg5jibk24n6cvju',
     },
   },
 

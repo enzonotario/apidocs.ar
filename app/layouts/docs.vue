@@ -1,6 +1,7 @@
 <script setup lang="ts">
 const { currentSite, getPortalHref } = useTenant()
 const { data: spec } = await useSiteSpec()
+const { opinaEnabled, openOpinaFeedback } = useOpinaFeedback()
 const route = useRoute()
 
 const mobileMenuOpen = ref(false)
@@ -105,15 +106,29 @@ const homeLink = computed(() => {
     </div>
 
     <footer class="border-t border-[var(--vp-c-divider,#e2e2e3)] py-6 text-center text-sm text-[var(--vp-c-text-2,#67676c)]">
-      Liberado bajo la
-      <a
-        href="https://github.com/enzonotario/apidocs.ar/blob/main/LICENSE"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="underline hover:text-[var(--vp-c-text-1,#3c3c43)]"
-      >
-        Licencia MIT
-      </a>.
+      <div class="mx-auto flex max-w-[1440px] flex-wrap items-center justify-center gap-x-4 gap-y-2 px-4">
+        <span>
+          Liberado bajo la
+          <a
+            href="https://github.com/enzonotario/apidocs.ar/blob/main/LICENSE"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="underline hover:text-[var(--vp-c-text-1,#3c3c43)]"
+          >
+            Licencia MIT
+          </a>.
+        </span>
+        <UButton
+          v-if="opinaEnabled"
+          color="neutral"
+          variant="ghost"
+          size="xs"
+          icon="i-lucide-message-circle-heart"
+          @click="openOpinaFeedback"
+        >
+          Dejanos tu opinión
+        </UButton>
+      </div>
     </footer>
   </div>
 </template>
