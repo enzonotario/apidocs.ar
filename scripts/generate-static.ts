@@ -160,11 +160,11 @@ async function main() {
     await writeRoute(portalDir, '/openapi.json', ROOT_DOMAIN, 'openapi.json')
     await writeRoute(portalDir, '/robots.txt', ROOT_DOMAIN, 'robots.txt')
     await writeRoute(portalDir, '/sitemap.xml', ROOT_DOMAIN, 'sitemap.xml')
-    await writeRoute(portalDir, '/api/v1/health', ROOT_DOMAIN, 'api/v1/health')
+    await writeRoute(portalDir, '/api/v1/health', ROOT_DOMAIN, 'api/v1/health/index.json')
     await writeRoute(portalDir, '/api/v1/sites', ROOT_DOMAIN, 'api/v1/sites/index.json')
     let portalCount = 10
     for (const site of sites) {
-      await writeRoute(portalDir, `/api/v1/sites/${site.subdomain}`, ROOT_DOMAIN, join('api', 'v1', 'sites', `${site.subdomain}.json`))
+      await writeRoute(portalDir, `/api/v1/sites/${site.subdomain}`, ROOT_DOMAIN, join('api', 'v1', 'sites', site.subdomain, 'index.json'))
       portalCount++
     }
     totalPages += portalCount
@@ -178,7 +178,7 @@ async function main() {
 
       await writeRoute(tenantDir, '/', host, 'index.html')
       await writeRoute(tenantDir, '/openapi.json', host, 'openapi.json')
-      await writeRoute(tenantDir, '/api/spec', host, 'api/spec')
+      await writeRoute(tenantDir, '/api/spec', host, 'api/spec/index.json')
       await writeRoute(tenantDir, '/robots.txt', host, 'robots.txt')
       await writeRoute(tenantDir, '/sitemap.xml', host, 'sitemap.xml')
       count += 5

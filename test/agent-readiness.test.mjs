@@ -259,7 +259,7 @@ describe('Nginx production config & static bundle agent readiness', { skip: !has
     const unknownApi = await request(port, '/api/does-not-exist', { host: 'apidocs.ar' })
     assert.equal(unknownApi.status, 404)
     assert.match(String(unknownApi.headers['content-type']), /application\/json/i)
-    assert.equal(JSON.parse(unknownApi.body).error.code, 'ENDPOINT_NOT_FOUND')
+    assert.equal(JSON.parse(unknownApi.body).error.code, 'NOT_FOUND')
 
     const jsonAccept404 = await request(port, '/does-not-exist', { host: 'apidocs.ar', accept: 'application/json' })
     assert.equal(jsonAccept404.status, 404)
@@ -279,6 +279,14 @@ describe('Nginx production config & static bundle agent readiness', { skip: !has
     const detail = await request(port, '/api/v1/sites/data912', { host: 'apidocs.ar' })
     assert.equal(detail.status, 200)
     assert.equal(JSON.parse(detail.body).id, 'data912')
+
+    const detailSlash = await request(port, '/api/v1/sites/data912/', { host: 'apidocs.ar' })
+    assert.equal(detailSlash.status, 200)
+    assert.equal(JSON.parse(detailSlash.body).id, 'data912')
+
+    const subSpec = await request(port, '/api/spec', { host: 'data912.apidocs.ar' })
+    assert.equal(subSpec.status, 200)
+    assert.ok(JSON.parse(subSpec.body).openapi)
 
     const openapi = await request(port, '/openapi.json', { host: 'apidocs.ar' })
     assert.equal(openapi.status, 200)
