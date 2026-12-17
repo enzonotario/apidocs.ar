@@ -11,6 +11,13 @@ export function useTenant() {
     tenant.value.kind === 'docs' ? tenant.value.site : null,
   )
 
+  function getSiteEntryHref(site: SiteConfig): string {
+    if (site.mode === 'external') {
+      return site.externalUrl
+    }
+    return getSiteHref(site.subdomain)
+  }
+
   function getSiteHref(subdomain: string): string {
     const querySite = route.query.__site
     if (typeof querySite === 'string' && config.public.allowQueryOverride) {
@@ -59,6 +66,7 @@ export function useTenant() {
     isDocs,
     currentSite,
     getSiteHref,
+    getSiteEntryHref,
     getPortalHref,
   }
 }

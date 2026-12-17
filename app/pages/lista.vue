@@ -2,7 +2,7 @@
 import type { SiteConfig } from '~~/shared/types/site'
 import { sites } from '~~/shared/sites/registry'
 
-const { isPortal, getSiteHref } = useTenant()
+const { isPortal, getSiteEntryHref } = useTenant()
 
 if (!isPortal.value) {
   throw createError({ statusCode: 404, statusMessage: 'Page not found' })
@@ -43,11 +43,14 @@ useSeoMeta({
       <ul class="list-disc space-y-1 pl-6">
         <li v-for="site in items" :key="site.subdomain">
           <a
-            :href="getSiteHref(site.subdomain)"
+            :href="getSiteEntryHref(site)"
+            :target="site.mode === 'external' ? '_blank' : undefined"
+            :rel="site.mode === 'external' ? 'noopener noreferrer' : undefined"
             class="text-[var(--vp-c-brand-1,#3451b2)] hover:underline"
           >
             {{ site.name }} — {{ site.description }}
           </a>
+          <span v-if="site.mode === 'external'" class="text-[var(--vp-c-text-2,#67676c)]"> (documentación externa)</span>
         </li>
       </ul>
     </section>

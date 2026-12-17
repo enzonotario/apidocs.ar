@@ -9,6 +9,7 @@ export interface SearchIndexSite {
   description: string
   tags: string[]
   operationsCount: number
+  externalUrl: string | null
 }
 
 export interface SearchIndexOperation {
@@ -35,6 +36,18 @@ export default defineEventHandler(async (event): Promise<SearchIndexPayload> => 
   const indexedOps: SearchIndexOperation[] = []
 
   for (const site of sites) {
+    if (site.mode === 'external') {
+      indexedSites.push({
+        subdomain: site.subdomain,
+        name: site.name,
+        description: site.description,
+        tags: site.tags,
+        operationsCount: 0,
+        externalUrl: site.externalUrl,
+      })
+      continue
+    }
+
     const spec = await getSiteSpec(site)
     const paths = spec.paths ?? {}
     let opsCount = 0
@@ -66,6 +79,7 @@ export default defineEventHandler(async (event): Promise<SearchIndexPayload> => 
       description: site.description,
       tags: site.tags,
       operationsCount: opsCount,
+      externalUrl: null,
     })
   }
 

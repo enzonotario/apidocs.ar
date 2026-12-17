@@ -140,11 +140,11 @@ export const sites: SiteConfig[] = [
   },
   {
     name: 'IOL',
-    description: 'API v2 de InvertirOnline',
+    description: 'API de brokerage de IOL Inversiones',
     subdomain: 'iol',
-    specFile: 'iol.openapi.json',
     tags: ['Finanzas'],
-    mode: 'multi-page',
+    mode: 'external',
+    externalUrl: 'https://api.iolinversiones.com/',
   },
 ]
 

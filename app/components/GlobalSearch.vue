@@ -98,6 +98,11 @@ function goToSite(subdomain: string, path = '/') {
   window.location.href = `${base}${path === '/' ? '' : path}`
 }
 
+function goToExternal(url: string) {
+  open.value = false
+  window.location.assign(url)
+}
+
 function goToPortal(path = '/') {
   open.value = false
   if (isPortal.value) {
@@ -147,10 +152,12 @@ const groups = computed<CommandPaletteGroup<SearchCommandItem>[]>(() => {
       items: data.sites.map(s => ({
         id: `site:${s.subdomain}`,
         label: s.name,
-        suffix: `${s.description} · ${s.operationsCount} endpoints`,
-        icon: 'i-lucide-book-open',
+        suffix: s.externalUrl
+          ? `${s.description} · Documentación externa`
+          : `${s.description} · ${s.operationsCount} endpoints`,
+        icon: s.externalUrl ? 'i-lucide-external-link' : 'i-lucide-book-open',
         keywords: `${s.subdomain} ${s.description} ${s.tags.join(' ')}`,
-        onSelect: () => goToSite(s.subdomain, '/'),
+        onSelect: () => s.externalUrl ? goToExternal(s.externalUrl) : goToSite(s.subdomain, '/'),
       })),
     })
 

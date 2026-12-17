@@ -3,6 +3,13 @@ import type { SiteConfig } from '~~/shared/types/site'
 const specCache = new Map<string, Record<string, any>>()
 
 export async function getSiteSpec(site: SiteConfig): Promise<Record<string, any>> {
+  if (site.mode === 'external') {
+    throw createError({
+      statusCode: 404,
+      statusMessage: `No hosted OpenAPI spec for ${site.subdomain}`,
+    })
+  }
+
   if (!import.meta.dev) {
     const cached = specCache.get(site.subdomain)
     if (cached) {

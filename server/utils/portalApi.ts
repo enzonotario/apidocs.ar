@@ -1,4 +1,5 @@
 import type { SiteConfig } from '~~/shared/types/site'
+import { isExternalSite, siteCatalogLinks } from '~~/shared/sites/links'
 import { sites } from '~~/shared/sites/registry'
 import { getSiteSpec } from './spec'
 
@@ -76,9 +77,10 @@ export async function buildPortalSitesPayload(rootDomain: string) {
 
   const items = await Promise.all(
     sites.map(async (site) => {
-      const spec = await getSiteSpec(site)
-      const siteUrl = `https://${site.subdomain}.${rootDomain}`
-      const operations = extractOperations(spec, siteUrl, site.mode)
+      const links = siteCatalogLinks(site, rootDomain)
+      const operationsCount = isExternalSite(site)
+        ? 0
+        : extractOperations(await getSiteSpec(site), links.url, site.mode).length
 
       return {
         id: site.subdomain,
@@ -86,13 +88,14 @@ export async function buildPortalSitesPayload(rootDomain: string) {
         description: site.description,
         subdomain: site.subdomain,
         tags: site.tags,
-        url: siteUrl,
+        ...(links.external ? { external: true } : {}),
+        url: links.url,
         apiDetailUrl: `${portalUrl}/api/v1/sites/${site.subdomain}`,
-        openapiUrl: `${siteUrl}/openapi.json`,
-        llmsUrl: `${siteUrl}/llms.txt`,
-        llmsFullUrl: `${siteUrl}/llms-full.txt`,
-        markdownIndexUrl: `${siteUrl}/index.md`,
-        operationsCount: operations.length,
+        openapiUrl: links.openapiUrl,
+        llmsUrl: links.llmsUrl,
+        llmsFullUrl: links.llmsFullUrl,
+        ...(links.markdownIndexUrl ? { markdownIndexUrl: links.markdownIndexUrl } : {}),
+        operationsCount,
       }
     }),
   )
@@ -107,8 +110,33 @@ export async function buildPortalSitesPayload(rootDomain: string) {
 }
 
 export async function buildPortalSiteDetailPayload(site: SiteConfig, rootDomain: string) {
+  const links = siteCatalogLinks(site, rootDomain)
+
+  if (isExternalSite(site)) {
+    return {
+      id: site.subdomain,
+      name: site.name,
+      description: site.description,
+      subdomain: site.subdomain,
+      tags: site.tags,
+      external: true,
+      url: links.url,
+      openapiUrl: links.openapiUrl,
+      llmsUrl: links.llmsUrl,
+      llmsFullUrl: links.llmsFullUrl,
+      operationsCount: 0,
+      specInfo: {
+        title: site.name,
+        version: null,
+        description: site.description,
+      },
+      servers: [{ url: links.url, description: 'Documentación oficial' }],
+      operations: [],
+    }
+  }
+
   const spec = await getSiteSpec(site)
-  const siteUrl = `https://${site.subdomain}.${rootDomain}`
+  const siteUrl = links.url
   const operations = extractOperations(spec, siteUrl, site.mode)
 
   return {
@@ -262,6 +290,10 @@ export function buildPortalOpenApiSpec(rootDomain: string) {
             description: { type: 'string' },
             subdomain: { type: 'string' },
             tags: { type: 'array', items: { type: 'string' } },
+            external: {
+              type: 'boolean',
+              description: 'When true, url, openapiUrl and llmsUrl point at documentation hosted outside apidocs.ar. The subdomain redirects there.',
+            },
             url: { type: 'string', format: 'uri' },
             apiDetailUrl: { type: 'string', format: 'uri' },
             openapiUrl: { type: 'string', format: 'uri' },
@@ -365,10 +397,17 @@ export function buildPortalIndexMarkdown(rootDomain: string): string {
   for (const [tag, list] of grouped.entries()) {
     lines.push(`### ${tag}`, '')
     for (const s of list) {
-      const url = `https://${s.subdomain}.${rootDomain}`
-      lines.push(
-        `- [${s.name}](${url}): ${s.description} — [llms.txt](${url}/llms.txt) · [llms-full.txt](${url}/llms-full.txt) · [OpenAPI](${url}/openapi.json) · [JSON API](${portalUrl}/api/v1/sites/${s.subdomain})`,
-      )
+      const links = siteCatalogLinks(s, rootDomain)
+      if (links.external) {
+        lines.push(
+          `- [${s.name}](${links.url}): ${s.description} — documentación externa · [llms.txt](${links.llmsUrl}) · [OpenAPI](${links.openapiUrl}) · [JSON API](${portalUrl}/api/v1/sites/${s.subdomain})`,
+        )
+      }
+      else {
+        lines.push(
+          `- [${s.name}](${links.url}): ${s.description} — [llms.txt](${links.llmsUrl}) · [llms-full.txt](${links.llmsFullUrl}) · [OpenAPI](${links.openapiUrl}) · [JSON API](${portalUrl}/api/v1/sites/${s.subdomain})`,
+        )
+      }
     }
     lines.push('')
   }

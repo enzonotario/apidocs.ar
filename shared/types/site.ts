@@ -1,19 +1,29 @@
-export type SiteMode = 'single-page' | 'multi-page'
+export type SiteMode = 'single-page' | 'multi-page' | 'external'
 
 export type SidebarStrategy = 'default' | 'georef'
 
-export interface SiteConfig {
+interface SiteConfigBase {
   subdomain: string
   name: string
   description: string
   tags: string[]
-  mode: SiteMode
-  specFile: string
   oaspec?: {
     groupByTags?: boolean
   }
   sidebar?: SidebarStrategy
 }
+
+export interface HostedSiteConfig extends SiteConfigBase {
+  mode: 'single-page' | 'multi-page'
+  specFile: string
+}
+
+export interface ExternalSiteConfig extends SiteConfigBase {
+  mode: 'external'
+  externalUrl: string
+}
+
+export type SiteConfig = HostedSiteConfig | ExternalSiteConfig
 
 export type TenantContext
   = | { kind: 'portal' }

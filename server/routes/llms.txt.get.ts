@@ -1,3 +1,4 @@
+import { siteCatalogLinks } from '~~/shared/sites/links'
 import { sites } from '~~/shared/sites/registry'
 import { getSiteSpec } from '../utils/spec'
 
@@ -25,7 +26,13 @@ export default defineEventHandler(async (event) => {
       '',
       '## APIs disponibles',
       '',
-      ...sites.map(s => `- [${s.name}](https://${s.subdomain}.${rootDomain}/llms.txt): ${s.description} ([llms-full.txt](https://${s.subdomain}.${rootDomain}/llms-full.txt) · [OpenAPI](https://${s.subdomain}.${rootDomain}/openapi.json))`),
+      ...sites.map((s) => {
+        const links = siteCatalogLinks(s, rootDomain)
+        if (links.external) {
+          return `- [${s.name}](${links.url}): ${s.description} (documentación externa · [llms.txt](${links.llmsUrl}) · [OpenAPI](${links.openapiUrl}))`
+        }
+        return `- [${s.name}](${links.llmsUrl}): ${s.description} ([llms-full.txt](${links.llmsFullUrl}) · [OpenAPI](${links.openapiUrl}))`
+      }),
       '',
     ]
     return lines.join('\n')

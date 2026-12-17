@@ -26,7 +26,6 @@ const TransparenciaProduct = defineAsyncComponent(() => import('~/components/sit
 const TrenesInfra = defineAsyncComponent(() => import('~/components/sites/trenes/TrenesInfraExamples.vue'))
 const GeorefBulkPost = defineAsyncComponent(() => import('~/components/sites/georef/GeorefBulkPostExamples.vue'))
 const GeorefV2 = defineAsyncComponent(() => import('~/components/sites/georef/GeorefV2Examples.vue'))
-const IolExplorer = defineAsyncComponent(() => import('~/components/sites/iol/IolOperationExplorer.vue'))
 const CiudadCatalogo = defineAsyncComponent(() => import('~/components/sites/buenosaires-data/BuenosairesCatalogoExamples.vue'))
 const ArcgisFeature = defineAsyncComponent(() => import('~/components/sites/provincias/ArcgisFeatureExamples.vue'))
 
@@ -526,27 +525,6 @@ export const siteExtensions: Record<string, SiteExtensions> = {
       getEodVolatilities: asyncEntry(() => import('~/components/sites/data912/VolatilityExamples.vue')),
       getEodOptionChain: asyncEntry(() => import('~/components/sites/data912/OptionChainExamples.vue')),
       postContact: asyncEntry(() => import('~/components/sites/data912/ContactExamples.vue')),
-    },
-  },
-
-  iol: {
-    examples: {
-      HealthCheck_Check: { component: IolExplorer, props: { kind: 'health' } },
-      Token_Token: { component: IolExplorer, props: { kind: 'token' } },
-      MiCuenta_Portafolio: { component: IolExplorer, props: { kind: 'portafolio' } },
-      MiCuenta_EstadoCuenta: { component: IolExplorer, props: { kind: 'estadoCuenta' } },
-      MiCuenta_Operaciones: { component: IolExplorer, props: { kind: 'operaciones' } },
-      MiCuenta_Operacion: { component: IolExplorer, props: { kind: 'operacionDetalle' } },
-      MiCuenta_Cancelar: { component: IolExplorer, props: { kind: 'operacionCancelar' } },
-      Operar_Comprar: { component: IolExplorer, props: { kind: 'comprar' } },
-      Operar_Vender: { component: IolExplorer, props: { kind: 'vender' } },
-      Titulos_Titulos: { component: IolExplorer, props: { kind: 'titulo' } },
-      Titulos_Opciones: { component: IolExplorer, props: { kind: 'opciones' } },
-      Titulos_InstrumentosPorPais: { component: IolExplorer, props: { kind: 'instrumentos' } },
-      Titulos_PanelCotizaciones: { component: IolExplorer, props: { kind: 'panelCotizaciones' } },
-      Titulos_PanelesPorInstrumento: { component: IolExplorer, props: { kind: 'paneles' } },
-      Titulos_Cotizacion: { component: IolExplorer, props: { kind: 'cotizacion' } },
-      Titulos_CotizacionSerieHistorica: { component: IolExplorer, props: { kind: 'serieHistorica' } },
     },
   },
 

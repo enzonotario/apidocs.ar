@@ -36,6 +36,11 @@ async function buildSpecs() {
   await fs.ensureDir(outDir)
 
   for (const site of sites) {
+    if (site.mode === 'external') {
+      console.log(`↷ ${site.subdomain} external → ${site.externalUrl}`)
+      continue
+    }
+
     const rawPath = join(rawDir, site.specFile)
     if (!await fs.pathExists(rawPath)) {
       throw new Error(`Missing raw OpenAPI spec for "${site.subdomain}" at ${rawPath}`)

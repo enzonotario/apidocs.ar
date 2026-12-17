@@ -114,6 +114,31 @@ describe('Nitro server agent readiness', () => {
     assert.ok(data912)
     assert.equal(data912.openapiUrl, 'https://data912.apidocs.ar/openapi.json')
     assert.equal(data912.llmsUrl, 'https://data912.apidocs.ar/llms.txt')
+
+    const iol = data.sites.find(s => s.id === 'iol')
+    assert.ok(iol)
+    assert.equal(iol.external, true)
+    assert.equal(iol.url, 'https://api.iolinversiones.com/')
+    assert.equal(iol.openapiUrl, 'https://api.iolinversiones.com/openapi.json')
+    assert.equal(iol.llmsUrl, 'https://api.iolinversiones.com/llms.txt')
+  })
+
+  test('iol.apidocs.ar redirects pages home and machine files to the official docs', async () => {
+    for (const path of ['/', '/operations/Token_Token', '/api/spec']) {
+      const res = await request(port, path, { host: 'iol.apidocs.ar' })
+      assert.equal(res.status, 301, path)
+      assert.equal(res.headers.location, 'https://api.iolinversiones.com/')
+    }
+
+    const spec = await request(port, '/openapi.json', { host: 'iol.apidocs.ar' })
+    assert.equal(spec.status, 301)
+    assert.equal(spec.headers.location, 'https://api.iolinversiones.com/openapi.json')
+
+    for (const path of ['/llms.txt', '/llms-full.txt', '/index.md']) {
+      const res = await request(port, path, { host: 'iol.apidocs.ar' })
+      assert.equal(res.status, 301, path)
+      assert.equal(res.headers.location, 'https://api.iolinversiones.com/llms.txt')
+    }
   })
 
   test('GET /api/v1/sites/data912 returns site detail with operations', async () => {
@@ -279,6 +304,20 @@ describe('Nginx production config & static bundle agent readiness', { skip: !has
     assert.equal(jsonAccept404.status, 404)
     assert.match(String(jsonAccept404.headers['content-type']), /application\/json/i)
     assert.equal(JSON.parse(jsonAccept404.body).error.code, 'NOT_FOUND')
+  })
+
+  test('iol.apidocs.ar redirects to the official docs', async () => {
+    const home = await request(port, '/operations/MiCuenta_Portafolio', { host: 'iol.apidocs.ar' })
+    assert.equal(home.status, 301)
+    assert.equal(home.headers.location, 'https://api.iolinversiones.com/')
+
+    const spec = await request(port, '/openapi.json', { host: 'iol.apidocs.ar' })
+    assert.equal(spec.status, 301)
+    assert.equal(spec.headers.location, 'https://api.iolinversiones.com/openapi.json')
+
+    const llms = await request(port, '/llms.txt', { host: 'iol.staging.apidocs.ar' })
+    assert.equal(llms.status, 301)
+    assert.equal(llms.headers.location, 'https://api.iolinversiones.com/llms.txt')
   })
 
   test('Public API endpoints and OpenAPI spec respond 200 JSON through Nginx', async () => {

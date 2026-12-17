@@ -2,7 +2,7 @@
 import type { SiteConfig } from '~~/shared/types/site'
 import { sites } from '~~/shared/sites/registry'
 
-const { getSiteHref } = useTenant()
+const { getSiteEntryHref } = useTenant()
 const searchOpen = useState('global-search-open', () => false)
 
 const sections = computed(() => {
@@ -64,8 +64,10 @@ const sections = computed(() => {
         <a
           v-for="site in section.sites"
           :key="site.subdomain"
-          :href="getSiteHref(site.subdomain)"
-          :aria-label="`Ver documentación de ${site.name}`"
+          :href="getSiteEntryHref(site)"
+          :target="site.mode === 'external' ? '_blank' : undefined"
+          :rel="site.mode === 'external' ? 'noopener noreferrer' : undefined"
+          :aria-label="site.mode === 'external' ? `Documentación externa de ${site.name}` : `Ver documentación de ${site.name}`"
           class="flex no-underline"
         >
           <div class="flex-1 space-y-3 rounded-lg border border-[var(--vp-c-divider,#e2e2e3)] bg-[var(--vp-c-bg-soft,#f6f6f7)]/40 p-5 text-center transition-colors hover:border-[var(--vp-c-brand-1,#3451b2)]">
@@ -74,6 +76,12 @@ const sections = computed(() => {
             </h3>
             <p class="text-sm text-[var(--vp-c-text-2,#67676c)]">
               {{ site.description }}
+            </p>
+            <p
+              v-if="site.mode === 'external'"
+              class="text-xs font-medium text-[var(--vp-c-brand-1,#3451b2)]"
+            >
+              Documentación externa ↗
             </p>
           </div>
         </a>

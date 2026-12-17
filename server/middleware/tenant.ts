@@ -1,4 +1,5 @@
 import type { TenantContext } from '~~/shared/types/site'
+import { externalRedirectTarget, isExternalSite } from '~~/shared/sites/links'
 import { sitesBySubdomain } from '~~/shared/sites/registry'
 
 declare module 'h3' {
@@ -30,6 +31,9 @@ export default defineEventHandler((event) => {
       const site = sitesBySubdomain.get(querySite)
       if (!site) {
         throw createError({ statusCode: 404, statusMessage: `Unknown site: ${querySite}` })
+      }
+      if (isExternalSite(site)) {
+        return sendRedirect(event, externalRedirectTarget(site, getRequestURL(event).pathname), 301)
       }
       event.context.tenant = { kind: 'docs', site }
       return
@@ -73,6 +77,10 @@ export default defineEventHandler((event) => {
 
   if (!site) {
     throw createError({ statusCode: 404, statusMessage: `Unknown API subdomain: ${subdomain}` })
+  }
+
+  if (isExternalSite(site)) {
+    return sendRedirect(event, externalRedirectTarget(site, getRequestURL(event).pathname), 301)
   }
 
   event.context.tenant = { kind: 'docs', site }

@@ -172,6 +172,11 @@ async function main() {
 
     // 2. Prerender each docs subdomain
     for (const site of sites) {
+      if (site.mode === 'external') {
+        console.log(`↷ ${site.subdomain} external → ${site.externalUrl}`)
+        continue
+      }
+
       const host = `${site.subdomain}.${ROOT_DOMAIN}`
       const tenantDir = join(sitesOutDir, site.subdomain)
       let count = 0
