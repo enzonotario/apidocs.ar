@@ -34,6 +34,14 @@ export const sites: SiteConfig[] = [
     mode: 'multi-page',
   },
   {
+    name: 'Indicadores Cambiarios BCRA',
+    description: 'Balance Cambiario, Mercado de Cambios y sectores',
+    subdomain: 'indicadores-cambiarios.bcra',
+    specFile: 'indicadores-cambiarios.bcra.openapi.json',
+    tags: ['BCRA'],
+    mode: 'multi-page',
+  },
+  {
     name: 'Regimen de Transparencia BCRA',
     description: 'Régimen de Transparencia',
     subdomain: 'regimen-transparencia.bcra',

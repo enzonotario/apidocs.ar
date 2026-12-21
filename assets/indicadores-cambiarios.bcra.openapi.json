@@ -1,0 +1,758 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Indicadores Cambiarios",
+    "description": "La API de Indicadores Cambiarios del BCRA es una API REST de solo lectura con información estadística cambiaria: árboles de conceptos por sector, por Mercado de Cambios y por Balance Cambiario, además de los maestros de sectores y de conceptos.\n\nLos montos del Balance Cambiario y del Mercado de Cambios se expresan en millones de dólares estadounidenses.\n\n---\n\n- [Documentación Oficial](https://www.bcra.gob.ar/documentacion-apis/?fileName=indicadorescambiarios-v1)",
+    "contact": {
+      "name": "API BCRA Consultas Técnicas",
+      "email": "api@bcra.gob.ar"
+    },
+    "version": "1.0"
+  },
+  "servers": [
+    {
+      "url": "https://api.bcra.gob.ar"
+    }
+  ],
+  "paths": {
+    "/indicadorescambiarios/v1/balance": {
+      "get": {
+        "tags": [
+          "Balance"
+        ],
+        "operationId": "get-balance",
+        "summary": "Balance Cambiario",
+        "description": "Devuelve el árbol de conceptos del Balance Cambiario para un periodo mensual. Los montos se expresan en millones de dólares estadounidenses. Opcionalmente se puede filtrar por un concepto (y sus hijos) mediante `codigoConcepto`.",
+        "parameters": [
+          {
+            "name": "periodo",
+            "in": "query",
+            "description": "Periodo mensual en formato `YYYYMM`.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "202509"
+          },
+          {
+            "name": "codigoConcepto",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "description": "Código de concepto. Ver el maestro de conceptos (`/indicadorescambiarios/v1/concepto`)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/BalancePeriodoResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BalancePeriodoResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BalancePeriodoResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Servicio en mantenimiento.",
+            "headers": {
+              "Retry-After": {
+                "description": "Segundos hasta que finaliza la ventana de mantenimiento.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MantenimientoResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/indicadorescambiarios/v1/concepto": {
+      "get": {
+        "tags": [
+          "Concepto"
+        ],
+        "operationId": "get-concepto",
+        "summary": "Maestro de Conceptos",
+        "description": "Devuelve el maestro de conceptos agrupados por tipo (Balance Cambiario, Mercado de Cambios y MC por Sector).",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConceptosResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConceptosResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConceptosResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Servicio en mantenimiento.",
+            "headers": {
+              "Retry-After": {
+                "description": "Segundos hasta que finaliza la ventana de mantenimiento.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MantenimientoResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/indicadorescambiarios/v1/mercado": {
+      "get": {
+        "tags": [
+          "Mercado"
+        ],
+        "operationId": "get-mercado",
+        "summary": "Mercado de Cambios",
+        "description": "Devuelve el árbol de conceptos del Mercado de Cambios para un periodo mensual. Los montos se expresan en millones de dólares estadounidenses. Opcionalmente se puede filtrar por un concepto (y sus hijos) mediante `codigoConcepto`.",
+        "parameters": [
+          {
+            "name": "periodo",
+            "in": "query",
+            "description": "Periodo mensual en formato `YYYYMM`.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "202509"
+          },
+          {
+            "name": "codigoConcepto",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "description": "Código de concepto. Ver el maestro de conceptos (`/indicadorescambiarios/v1/concepto`)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/MercadoPeriodoResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MercadoPeriodoResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MercadoPeriodoResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Servicio en mantenimiento.",
+            "headers": {
+              "Retry-After": {
+                "description": "Segundos hasta que finaliza la ventana de mantenimiento.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MantenimientoResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/indicadorescambiarios/v1/sectores": {
+      "get": {
+        "tags": [
+          "Sector"
+        ],
+        "operationId": "get-sectores",
+        "summary": "Mercado de Cambios por Sector",
+        "description": "Devuelve, para un periodo mensual, el árbol de conceptos del Mercado de Cambios desagregado por sector. Opcionalmente se puede filtrar por sector (`codigoSector`) y por concepto (`codigoConcepto`).",
+        "parameters": [
+          {
+            "name": "periodo",
+            "in": "query",
+            "description": "Periodo mensual en formato `YYYYMM`.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "202509"
+          },
+          {
+            "name": "codigoSector",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "description": "Código de sector (0 a 29)."
+          },
+          {
+            "name": "codigoConcepto",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "description": "Código de concepto. Ver el maestro de conceptos (`/indicadorescambiarios/v1/concepto`)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SectoresPeriodoResponse"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SectoresPeriodoResponse"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SectoresPeriodoResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Servicio en mantenimiento.",
+            "headers": {
+              "Retry-After": {
+                "description": "Segundos hasta que finaliza la ventana de mantenimiento.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MantenimientoResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/indicadorescambiarios/v1/sectores/maestro": {
+      "get": {
+        "tags": [
+          "Sector"
+        ],
+        "operationId": "get-sectores-maestro",
+        "summary": "Maestro de Sectores",
+        "description": "Devuelve el maestro de sectores disponibles.\n\n> **Nota:** al momento de documentar este endpoint, la API devuelve un error 500 (`ERR002` - \"No fue posible procesar la consulta.\").",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SectorMaestro"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SectorMaestro"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SectorMaestro"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Servicio en mantenimiento.",
+            "headers": {
+              "Retry-After": {
+                "description": "Segundos hasta que finaliza la ventana de mantenimiento.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MantenimientoResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BalanceNodo": {
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "descripción": {
+            "type": "string",
+            "nullable": true
+          },
+          "monto": {
+            "type": "number",
+            "format": "double"
+          },
+          "hijos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BalanceNodo"
+            },
+            "nullable": true,
+            "readOnly": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "BalancePeriodoResponse": {
+        "type": "object",
+        "properties": {
+          "periodo": {
+            "type": "string",
+            "nullable": true
+          },
+          "rubros": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BalanceNodo"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ConceptoGrupo": {
+        "type": "object",
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "nullable": true
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConceptoItem"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ConceptoItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "descripcion": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ConceptosResponse": {
+        "type": "object",
+        "properties": {
+          "conceptos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConceptoGrupo"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ErrorResponse": {
+        "required": [
+          "Codigo",
+          "Mensaje"
+        ],
+        "type": "object",
+        "properties": {
+          "Codigo": {
+            "type": "string",
+            "nullable": true
+          },
+          "Mensaje": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "MantenimientoResponse": {
+        "required": [
+          "codigo",
+          "mensaje"
+        ],
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "nullable": true
+          },
+          "mensaje": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "MercadoNodo": {
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "descripción": {
+            "type": "string",
+            "nullable": true
+          },
+          "monto": {
+            "type": "number",
+            "format": "double"
+          },
+          "hijos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MercadoNodo"
+            },
+            "nullable": true,
+            "readOnly": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "MercadoPeriodoResponse": {
+        "type": "object",
+        "properties": {
+          "periodo": {
+            "type": "string",
+            "nullable": true
+          },
+          "rubros": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MercadoNodo"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "SectorMaestro": {
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "descripcion": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "SectorNodo": {
+        "required": [
+          "codigo",
+          "descripción",
+          "hijos",
+          "monto",
+          "sector"
+        ],
+        "type": "object",
+        "properties": {
+          "sector": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "codigo": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "descripción": {
+            "type": "string"
+          },
+          "monto": {
+            "type": "number"
+          },
+          "hijos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SectorNodo"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "SectoresPeriodoResponse": {
+        "type": "object",
+        "properties": {
+          "periodo": {
+            "type": "string",
+            "nullable": true
+          },
+          "Sectores": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SectorNodo"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}

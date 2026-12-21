@@ -26,6 +26,7 @@ const TransparenciaProduct = defineAsyncComponent(() => import('~/components/sit
 const TrenesInfra = defineAsyncComponent(() => import('~/components/sites/trenes/TrenesInfraExamples.vue'))
 const GeorefBulkPost = defineAsyncComponent(() => import('~/components/sites/georef/GeorefBulkPostExamples.vue'))
 const GeorefV2 = defineAsyncComponent(() => import('~/components/sites/georef/GeorefV2Examples.vue'))
+const IndicadoresCambiariosArbol = defineAsyncComponent(() => import('~/components/sites/indicadores-cambiarios/ArbolPeriodoExamples.vue'))
 const CiudadCatalogo = defineAsyncComponent(() => import('~/components/sites/buenosaires-data/BuenosairesCatalogoExamples.vue'))
 const ArcgisFeature = defineAsyncComponent(() => import('~/components/sites/provincias/ArcgisFeatureExamples.vue'))
 
@@ -495,6 +496,16 @@ export const siteExtensions: Record<string, SiteExtensions> = {
       'get-divisas': asyncEntry(() => import('~/components/sites/estadisticas-cambiarias/GetDivisasExamples.vue')),
       'get-cotizaciones': asyncEntry(() => import('~/components/sites/estadisticas-cambiarias/GetCotizacionesExamples.vue')),
       'get-cotizaciones-codMoneda': asyncEntry(() => import('~/components/sites/estadisticas-cambiarias/GetCotizacionesCodModExamples.vue')),
+    },
+  },
+
+  'indicadores-cambiarios.bcra': {
+    examples: {
+      'get-balance': { component: IndicadoresCambiariosArbol, props: { endpoint: 'balance', title: 'Balance Cambiario' } },
+      'get-concepto': asyncEntry(() => import('~/components/sites/indicadores-cambiarios/ConceptoExamples.vue')),
+      'get-mercado': { component: IndicadoresCambiariosArbol, props: { endpoint: 'mercado', title: 'Mercado de Cambios' } },
+      'get-sectores': { component: IndicadoresCambiariosArbol, props: { endpoint: 'sectores', title: 'Mercado de Cambios por sector' } },
+      'get-sectores-maestro': asyncEntry(() => import('~/components/sites/indicadores-cambiarios/SectoresMaestroExamples.vue')),
     },
   },
 
