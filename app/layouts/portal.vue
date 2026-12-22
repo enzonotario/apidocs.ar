@@ -6,23 +6,23 @@ const { opinaEnabled, openOpinaFeedback } = useOpinaFeedback()
   <div class="relative flex min-h-screen flex-col">
     <div class="apidocs-glow pointer-events-none fixed inset-0 z-[-1]" />
 
-    <header class="sticky top-0 z-30 h-[var(--apidocs-nav-height)] border-b border-[var(--vp-c-divider,#e2e2e3)] bg-[var(--vp-c-bg,#ffffff)]/85 backdrop-blur">
-      <div class="mx-auto flex h-full max-w-6xl items-center justify-between px-4 sm:px-6">
-        <NuxtLink to="/" class="text-base font-bold tracking-tight text-[var(--vp-c-text-1,#3c3c43)] no-underline">
+    <header class="sticky top-0 z-30 h-[var(--apidocs-nav-height)] overflow-hidden border-b border-[var(--vp-c-divider,#e2e2e3)] bg-[var(--vp-c-bg,#ffffff)]/85 backdrop-blur">
+      <div class="mx-auto flex h-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+        <NuxtLink to="/" class="shrink-0 text-base font-bold tracking-tight text-[var(--vp-c-text-1,#3c3c43)] no-underline">
           apidocs.ar
         </NuxtLink>
 
-        <nav class="flex items-center gap-3 text-sm sm:gap-5">
+        <nav class="flex shrink-0 items-center gap-3 text-sm sm:gap-5">
           <GlobalSearch />
           <NuxtLink
             to="/"
-            class="text-[var(--vp-c-text-2,#67676c)] transition-colors hover:text-[var(--vp-c-text-1,#3c3c43)]"
+            class="hidden whitespace-nowrap text-[var(--vp-c-text-2,#67676c)] transition-colors hover:text-[var(--vp-c-text-1,#3c3c43)] sm:inline"
           >
             Inicio
           </NuxtLink>
           <NuxtLink
             to="/proponer-api"
-            class="text-[var(--vp-c-text-2,#67676c)] transition-colors hover:text-[var(--vp-c-text-1,#3c3c43)]"
+            class="whitespace-nowrap text-[var(--vp-c-text-2,#67676c)] transition-colors hover:text-[var(--vp-c-text-1,#3c3c43)]"
           >
             Proponer API
           </NuxtLink>
@@ -30,7 +30,7 @@ const { opinaEnabled, openOpinaFeedback } = useOpinaFeedback()
             href="https://github.com/enzonotario/apidocs.ar"
             target="_blank"
             rel="noopener noreferrer"
-            class="text-[var(--vp-c-text-2,#67676c)] transition-colors hover:text-[var(--vp-c-text-1,#3c3c43)]"
+            class="hidden whitespace-nowrap text-[var(--vp-c-text-2,#67676c)] transition-colors hover:text-[var(--vp-c-text-1,#3c3c43)] sm:inline"
           >
             GitHub
           </a>
