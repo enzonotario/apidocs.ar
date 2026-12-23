@@ -67,29 +67,34 @@ async function fetchDemanda() {
   }
 }
 
-const latest = computed(() => {
+function lastWith(key: string) {
   for (let i = rows.value.length - 1; i >= 0; i--) {
-    const row = rows.value[i]
-    if (props.mode === 'fecha' ? row.dem != null : row.demHoy != null) return row
+    if (rows.value[i]?.[key] != null) return rows.value[i]
   }
   return null
-})
+}
+
+function fmtTemp(v: unknown) {
+  return v == null || v === '' ? '—' : `${Number(v).toLocaleString('es-AR')} °C`
+}
 
 const stats = computed(() => {
-  const row = latest.value
-  if (!row) return []
+  if (!rows.value.length) return []
   if (props.mode === 'fecha') {
+    const dem = lastWith('dem')
+    const temp = lastWith('temp')
     return [
-      { label: 'Demanda', value: fmtMw(row.dem), hint: hora(row.fecha) },
-      { label: 'Temperatura', value: row.temp != null ? `${Number(row.temp).toLocaleString('es-AR')} °C` : '—' },
+      { label: 'Demanda', value: fmtMw(dem?.dem), hint: dem ? hora(dem.fecha) : undefined },
+      { label: 'Temperatura', value: fmtTemp(temp?.temp) },
       { label: 'Puntos', value: rows.value.length },
     ]
   }
+  const hoy = lastWith('demHoy')
   return [
-    { label: 'Demanda de hoy', value: fmtMw(row.demHoy), hint: hora(row.fecha) },
-    { label: 'Prevista', value: fmtMw(row.demPrevista) },
-    { label: 'Ayer', value: fmtMw(row.demAyer) },
-    { label: 'Temperatura', value: row.tempHoy != null ? `${Number(row.tempHoy).toLocaleString('es-AR')} °C` : '—' },
+    { label: 'Demanda de hoy', value: fmtMw(hoy?.demHoy), hint: hoy ? hora(hoy.fecha) : undefined },
+    { label: 'Prevista', value: fmtMw(lastWith('demPrevista')?.demPrevista) },
+    { label: 'Ayer', value: fmtMw(hoy?.demAyer) },
+    { label: 'Temperatura', value: fmtTemp(lastWith('tempHoy')?.tempHoy) },
   ]
 })
 

@@ -58,7 +58,7 @@ async function fetchGeneracion() {
     }
     else {
       serie.value = Array.isArray(data) ? data : []
-      ultimo.value = serie.value.length ? serie.value[serie.value.length - 1] : null
+      ultimo.value = [...serie.value].reverse().find(r => r.sumTotal != null) || null
     }
   }
   catch (e: any) {
