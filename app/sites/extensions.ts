@@ -546,6 +546,64 @@ export const siteExtensions: Record<string, SiteExtensions> = {
     },
   },
 
+  cammesa: {
+    examples: {
+      'get-cammesa-regiones': {
+        component: defineAsyncComponent(() => import('~/components/sites/cammesa/CammesaCatalogoExamples.vue')),
+        props: { kind: 'regiones' },
+      },
+      'get-cammesa-demanda': {
+        component: defineAsyncComponent(() => import('~/components/sites/cammesa/CammesaDemandaExamples.vue')),
+        props: { mode: 'hoy' },
+      },
+      'get-cammesa-demanda-fecha': {
+        component: defineAsyncComponent(() => import('~/components/sites/cammesa/CammesaDemandaExamples.vue')),
+        props: { mode: 'fecha' },
+      },
+      'get-cammesa-generacion': {
+        component: defineAsyncComponent(() => import('~/components/sites/cammesa/CammesaGeneracionExamples.vue')),
+        props: { mode: 'serie' },
+      },
+      'get-cammesa-participacion': {
+        component: defineAsyncComponent(() => import('~/components/sites/cammesa/CammesaGeneracionExamples.vue')),
+        props: { mode: 'ultimo' },
+      },
+      'get-cammesa-corredores': asyncEntry(() => import('~/components/sites/cammesa/CammesaCorredoresExamples.vue')),
+      'get-cammesa-agentes': {
+        component: defineAsyncComponent(() => import('~/components/sites/cammesa/CammesaCatalogoExamples.vue')),
+        props: { kind: 'agentes' },
+      },
+      'get-cammesa-estaciones': {
+        component: defineAsyncComponent(() => import('~/components/sites/cammesa/CammesaCatalogoExamples.vue')),
+        props: { kind: 'estaciones' },
+      },
+      'get-cammesa-tensiones': {
+        component: defineAsyncComponent(() => import('~/components/sites/cammesa/CammesaCatalogoExamples.vue')),
+        props: { kind: 'tensiones' },
+      },
+      'get-cammesa-embalses': {
+        component: defineAsyncComponent(() => import('~/components/sites/cammesa/CammesaCatalogoExamples.vue')),
+        props: { kind: 'embalses' },
+      },
+      'get-cammesa-feriados': {
+        component: defineAsyncComponent(() => import('~/components/sites/cammesa/CammesaCatalogoExamples.vue')),
+        props: { kind: 'feriados' },
+      },
+      'get-cammesa-dias-habiles': {
+        component: defineAsyncComponent(() => import('~/components/sites/cammesa/CammesaCatalogoExamples.vue')),
+        props: { kind: 'habiles' },
+      },
+      'get-cammesa-es-feriado': {
+        component: defineAsyncComponent(() => import('~/components/sites/cammesa/CammesaCatalogoExamples.vue')),
+        props: { kind: 'es-feriado' },
+      },
+      'get-cammesa-es-habil': {
+        component: defineAsyncComponent(() => import('~/components/sites/cammesa/CammesaCatalogoExamples.vue')),
+        props: { kind: 'es-habil' },
+      },
+    },
+  },
+
   'usig.buenosaires': {
     examples: {
       'get-usig-normalizar': asyncEntry(() => import('~/components/sites/usig/UsigNormalizarExamples.vue')),

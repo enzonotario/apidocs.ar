@@ -99,6 +99,14 @@ export const sites: SiteConfig[] = [
     mode: 'multi-page',
   },
   {
+    name: 'CAMMESA',
+    description: 'Demanda, generación y red del SADI',
+    subdomain: 'cammesa',
+    specFile: 'cammesa.openapi.json',
+    tags: ['Argentina', 'Energía'],
+    mode: 'multi-page',
+  },
+  {
     name: 'USIG Buenos Aires',
     description: 'Normalizador de direcciones y Datos Útiles de CABA/AMBA (GCBA)',
     subdomain: 'usig.buenosaires',

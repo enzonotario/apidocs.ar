@@ -1,0 +1,995 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "CAMMESA — Demanda y Generación",
+    "version": "1.0.0",
+    "description": "API pública de **CAMMESA** para consultar demanda, generación y datos de la red del SADI (`api.cammesa.com/demanda-svc`).\n\n- **Sin autenticación** para estas consultas de lectura.\n- Responde con `Access-Control-Allow-Origin: *`, así que se puede usar directo desde el navegador.\n- El total del SADI se pide con `id_region=1002`. Los demás códigos salen de `/demanda/RegionesDemanda`.\n- Documentación oficial: [Swagger de demanda y generación](https://api.cammesa.com/demanda-svc/swagger-ui.html) y [API Web de CAMMESA](https://cammesaweb.cammesa.com/apiweb/).\n\nEsta documentación cubre solo el servicio público de demanda y generación. El servicio de publicaciones y los endpoints seguros para agentes no están incluidos.",
+    "contact": {
+      "name": "CAMMESA",
+      "url": "https://cammesaweb.cammesa.com/",
+      "email": "cammesaweb@cammesa.com.ar"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.cammesa.com/demanda-svc",
+      "description": "API pública de demanda y generación de CAMMESA"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Demanda",
+      "description": "Regiones, demanda real y prevista, y temperatura."
+    },
+    {
+      "name": "Generación",
+      "description": "Generación real del SADI separada por tipo."
+    },
+    {
+      "name": "Red",
+      "description": "Corredores, estaciones transformadoras y tensiones."
+    },
+    {
+      "name": "Hidráulica",
+      "description": "Embalses y cuencas."
+    },
+    {
+      "name": "Calendario",
+      "description": "Días hábiles y feriados usados por la operación del MEM."
+    },
+    {
+      "name": "Agentes",
+      "description": "Agentes del Mercado Eléctrico Mayorista."
+    }
+  ],
+  "paths": {
+    "/demanda/Agentes": {
+      "get": {
+        "operationId": "get-cammesa-agentes",
+        "tags": [
+          "Agentes"
+        ],
+        "summary": "Listar agentes del MEM",
+        "description": "Devuelve los agentes del Mercado Eléctrico Mayorista con razón social, CUIT, nemo, tipo y ubicación.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Agente"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parámetros inválidos o faltantes"
+          }
+        }
+      }
+    },
+    "/demanda/CantDiasHabiles": {
+      "get": {
+        "operationId": "get-cammesa-dias-habiles",
+        "tags": [
+          "Calendario"
+        ],
+        "summary": "Contar días hábiles",
+        "description": "Cuenta los días hábiles entre `desde` y `hasta`, inclusive.",
+        "parameters": [
+          {
+            "name": "desde",
+            "in": "query",
+            "description": "Fecha desde (formato: yyyy-MM-dd)",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "example": "2026-12-01"
+            }
+          },
+          {
+            "name": "hasta",
+            "in": "query",
+            "description": "Fecha hasta (formato: yyyy-MM-dd)",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "example": "2026-12-31"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parámetros inválidos o faltantes"
+          }
+        }
+      }
+    },
+    "/demanda/DiasFeriados": {
+      "get": {
+        "operationId": "get-cammesa-feriados",
+        "tags": [
+          "Calendario"
+        ],
+        "summary": "Listar feriados",
+        "description": "Devuelve las fechas feriadas entre `desde` y `hasta`, inclusive.",
+        "parameters": [
+          {
+            "name": "desde",
+            "in": "query",
+            "description": "Fecha desde (formato: yyyy-MM-dd)",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "example": "2026-12-01"
+            }
+          },
+          {
+            "name": "hasta",
+            "in": "query",
+            "description": "Fecha hasta (formato: yyyy-MM-dd)",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "example": "2026-12-31"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parámetros inválidos o faltantes"
+          }
+        }
+      }
+    },
+    "/demanda/EmbalsesyCuencas": {
+      "get": {
+        "operationId": "get-cammesa-embalses",
+        "tags": [
+          "Hidráulica"
+        ],
+        "summary": "Consultar embalses y cuencas",
+        "description": "Devuelve cota y caudales de los embalses indicados. El parámetro `ids_cuencas` es obligatorio en la API real.",
+        "parameters": [
+          {
+            "name": "ids_cuencas",
+            "in": "query",
+            "description": "Ids de cuenca. La API responde 400 si falta. Se repite el parámetro para varios ids (`ids_cuencas=1&ids_cuencas=2`).",
+            "required": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "example": [
+                1
+              ]
+            },
+            "style": "form",
+            "explode": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Cuenca"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parámetros inválidos o faltantes"
+          }
+        }
+      }
+    },
+    "/demanda/EsDiaFeriado": {
+      "get": {
+        "operationId": "get-cammesa-es-feriado",
+        "tags": [
+          "Calendario"
+        ],
+        "summary": "Consultar si una fecha es feriado",
+        "description": "Indica si la fecha corresponde a un feriado.",
+        "parameters": [
+          {
+            "name": "fecha",
+            "in": "query",
+            "description": "Fecha (formato: yyyy-MM-dd)",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "example": "2026-12-22"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parámetros inválidos o faltantes"
+          }
+        }
+      }
+    },
+    "/demanda/EsDiaHabil": {
+      "get": {
+        "operationId": "get-cammesa-es-habil",
+        "tags": [
+          "Calendario"
+        ],
+        "summary": "Consultar si una fecha es día hábil",
+        "description": "Indica si la fecha es un día hábil.",
+        "parameters": [
+          {
+            "name": "fecha",
+            "in": "query",
+            "description": "Fecha (formato: yyyy-MM-dd)",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "example": "2026-12-22"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parámetros inválidos o faltantes"
+          }
+        }
+      }
+    },
+    "/demanda/EstacionesTransformadoras": {
+      "get": {
+        "operationId": "get-cammesa-estaciones",
+        "tags": [
+          "Red"
+        ],
+        "summary": "Listar estaciones transformadoras",
+        "description": "Devuelve las estaciones transformadoras con id, nemo y descripción.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Estación Transformadora"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parámetros inválidos o faltantes"
+          }
+        }
+      }
+    },
+    "/demanda/IntercambioCorredoresGeo": {
+      "get": {
+        "operationId": "get-cammesa-corredores",
+        "tags": [
+          "Red"
+        ],
+        "summary": "Consultar intercambio de corredores",
+        "description": "Devuelve un GeoJSON con el intercambio de energía (MW) y la ubicación de cada corredor.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CorredorGeo"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parámetros inválidos o faltantes"
+          }
+        }
+      }
+    },
+    "/demanda/ObtieneDemandaYTemperaturaRegion": {
+      "get": {
+        "operationId": "get-cammesa-demanda",
+        "tags": [
+          "Demanda"
+        ],
+        "summary": "Consultar demanda y temperatura de hoy",
+        "description": "Serie del día actual con demanda real, de ayer, de la semana anterior, prevista y temperaturas. `id_region=1002` es el total del SADI.",
+        "parameters": [
+          {
+            "name": "id_region",
+            "in": "query",
+            "description": "Filtro por Región ej para el Total del SADI: 1002",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "example": 1002,
+              "default": 1002
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DemandaYTemperatura"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parámetros inválidos o faltantes"
+          }
+        }
+      }
+    },
+    "/demanda/ObtieneDemandaYTemperaturaRegionByFecha": {
+      "get": {
+        "operationId": "get-cammesa-demanda-fecha",
+        "tags": [
+          "Demanda"
+        ],
+        "summary": "Consultar demanda y temperatura por fecha",
+        "description": "Serie de demanda real y temperatura de una región para una fecha `yyyy-MM-dd`.",
+        "parameters": [
+          {
+            "name": "fecha",
+            "in": "query",
+            "description": "Fecha (formato: yyyy-MM-dd)",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "example": "2026-12-22"
+            }
+          },
+          {
+            "name": "id_region",
+            "in": "query",
+            "description": "Filtro por Región ej para el Total del SADI: 1002",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "example": 1002,
+              "default": 1002
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DemandaYTemperatura"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parámetros inválidos o faltantes"
+          }
+        }
+      }
+    },
+    "/demanda/RegionesDemanda": {
+      "get": {
+        "operationId": "get-cammesa-regiones",
+        "tags": [
+          "Demanda"
+        ],
+        "summary": "Listar regiones de demanda",
+        "description": "Devuelve las regiones del SADI y sus códigos. El `id` se usa en los servicios de demanda y generación. El total del SADI es `1002`.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Region"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parámetros inválidos o faltantes"
+          }
+        }
+      }
+    },
+    "/demanda/TensionesNominales": {
+      "get": {
+        "operationId": "get-cammesa-tensiones",
+        "tags": [
+          "Red"
+        ],
+        "summary": "Listar tensiones nominales",
+        "description": "Devuelve las tensiones nominales de la red, en kV.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TensionNominal"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parámetros inválidos o faltantes"
+          }
+        }
+      }
+    },
+    "/generacion/ObtieneGeneracioEnergiaPorRegion": {
+      "get": {
+        "operationId": "get-cammesa-generacion",
+        "tags": [
+          "Generación"
+        ],
+        "summary": "Consultar generación por tipo",
+        "description": "Serie de generación real (MW) separada en hidráulica, térmica, nuclear, renovable, importación y total.",
+        "parameters": [
+          {
+            "name": "id_region",
+            "in": "query",
+            "description": "Filtro por Región ej para el Total del SADI: 1002",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "example": 1002,
+              "default": 1002
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EnergiaGenerada"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parámetros inválidos o faltantes"
+          }
+        }
+      }
+    },
+    "/generacion/ObtieneParticipacionEnergiaPorRegion": {
+      "get": {
+        "operationId": "get-cammesa-participacion",
+        "tags": [
+          "Generación"
+        ],
+        "summary": "Consultar última participación de generación",
+        "description": "Último valor de generación real (MW) separado por tipo.",
+        "parameters": [
+          {
+            "name": "id_region",
+            "in": "query",
+            "description": "Filtro por Región ej para el Total del SADI: 1002",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "example": 1002,
+              "default": 1002
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnergiaGenerada"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parámetros inválidos o faltantes"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Agente": {
+        "type": "object",
+        "properties": {
+          "ageId": {
+            "type": "string",
+            "description": "Id del agente"
+          },
+          "cuit": {
+            "type": "string",
+            "description": "Cuit de la empresa"
+          },
+          "descripcion": {
+            "type": "string",
+            "description": "Descripción"
+          },
+          "direccion": {
+            "type": "string",
+            "description": "Dirección"
+          },
+          "fecha_desde": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Fecha desde"
+          },
+          "fecha_desde_grupo": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Fecha desde del grupo empresario"
+          },
+          "fecha_hasta": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Fecha hasta"
+          },
+          "fecha_hasta_grupo": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Fecha hasta del grupo empresario"
+          },
+          "greId": {
+            "type": "integer",
+            "format": "int32",
+            "description": "ID del grupo empresario"
+          },
+          "grupoNemo": {
+            "type": "string",
+            "description": "Nemo del grupo empresario"
+          },
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Id ViaDatoAgente"
+          },
+          "localidad": {
+            "type": "string",
+            "description": "Localidad"
+          },
+          "nemo": {
+            "type": "string",
+            "description": "Nemo del agente"
+          },
+          "provincia": {
+            "type": "string",
+            "description": "Provincia"
+          },
+          "razonSocial": {
+            "type": "string",
+            "description": "Razón social"
+          },
+          "tagNemo": {
+            "type": "string",
+            "description": "Nemo del tipo de agente"
+          },
+          "tecResponApellido": {
+            "type": "string"
+          }
+        }
+      },
+      "CorredorGeo": {
+        "type": "object",
+        "properties": {
+          "features": {
+            "type": "array",
+            "description": "Listado de Elementos con sus propiedades",
+            "items": {
+              "$ref": "#/components/schemas/Feature"
+            }
+          },
+          "type": {
+            "type": "string",
+            "description": "Especifica el tipo"
+          }
+        },
+        "description": "Modelo para Intercambios de Corredores con formato GeoJson"
+      },
+      "Cuenca": {
+        "type": "object",
+        "properties": {
+          "bombeo": {
+            "type": "number",
+            "format": "double"
+          },
+          "caudal_entrante": {
+            "type": "number",
+            "format": "double"
+          },
+          "caudal_turbinado": {
+            "type": "number",
+            "format": "double"
+          },
+          "caudal_vertido": {
+            "type": "number",
+            "format": "double"
+          },
+          "cota": {
+            "type": "number",
+            "format": "double"
+          },
+          "cota_max": {
+            "type": "number",
+            "format": "double"
+          },
+          "cota_min": {
+            "type": "number",
+            "format": "double"
+          },
+          "descripcion": {
+            "type": "string"
+          },
+          "emb_id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "hora": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "DemandaYTemperatura": {
+        "type": "object",
+        "properties": {
+          "dem": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Demanda real"
+          },
+          "demAyer": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Demanda real del día de ayer"
+          },
+          "demHoy": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Demanda real del día actual"
+          },
+          "demPrevista": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Demanda prevista o estimada para el día actual"
+          },
+          "demSemanaAnt": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Demanda real para el mismo día de la semana anterior"
+          },
+          "fecha": {
+            "type": "string",
+            "description": "Fecha y hora del dato",
+            "example": "2026-12-23T16:00:00.000-0300"
+          },
+          "temp": {
+            "type": "number",
+            "format": "double",
+            "description": "Temperatura real"
+          },
+          "tempAyer": {
+            "type": "number",
+            "format": "double",
+            "description": "Temperatura real del día de ayer"
+          },
+          "tempHoy": {
+            "type": "number",
+            "format": "double",
+            "description": "Temperatura real del día actual"
+          },
+          "tempPrevista": {
+            "type": "number",
+            "format": "double",
+            "description": "Temperatura prevista o estimada para el día actual"
+          },
+          "tempSemanaAnt": {
+            "type": "number",
+            "format": "double",
+            "description": "Temperatura real para el mismo día de la semana anterior"
+          }
+        },
+        "description": "Modelo para Demanda de energía del SADI y mediciones de Temperatura"
+      },
+      "EnergiaGenerada": {
+        "type": "object",
+        "properties": {
+          "fecha": {
+            "type": "string",
+            "description": "Fecha del dato"
+          },
+          "hidraulico": {
+            "type": "number",
+            "format": "double",
+            "description": "Valor de energía Hidráulica en MW"
+          },
+          "importacion": {
+            "type": "number",
+            "format": "double",
+            "description": "Valor de energía Importada en MW"
+          },
+          "nuclear": {
+            "type": "number",
+            "format": "double",
+            "description": "Valor de energía Nuclear en MW"
+          },
+          "renovable": {
+            "type": "number",
+            "format": "double",
+            "description": "Valor de energía Renovable en MW"
+          },
+          "sumTotal": {
+            "type": "number",
+            "format": "double",
+            "description": "Valor de sumatoria total de energía en MW"
+          },
+          "termico": {
+            "type": "number",
+            "format": "double",
+            "description": "Valor de energía Térmica en MW"
+          }
+        },
+        "description": "Modelo para Energía Generada del SADI"
+      },
+      "Feature": {
+        "type": "object",
+        "properties": {
+          "geometry": {
+            "$ref": "#/components/schemas/Geometry"
+          },
+          "properties": {
+            "$ref": "#/components/schemas/Properties"
+          },
+          "type": {
+            "type": "string",
+            "description": "Especifica el tipo de elemento"
+          }
+        },
+        "description": "Modelo para Feature para el formato GeoJson"
+      },
+      "Geometry": {
+        "type": "object",
+        "properties": {
+          "coordinates": {
+            "type": "array",
+            "description": "Especifica las coordenadas del elemento",
+            "items": {
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "type": {
+            "type": "string",
+            "description": "Especifica el tipo de elemento"
+          }
+        },
+        "description": "Modelo para Geometry para el formato GeoJson"
+      },
+      "Properties": {
+        "type": "object",
+        "properties": {
+          "fecha": {
+            "type": "string",
+            "description": "Fecha y hora del dato",
+            "example": "2026-12-23T16:00:00.000-0300"
+          },
+          "id": {
+            "type": "string",
+            "description": "Especifica el ID del corredor"
+          },
+          "internacional": {
+            "type": "boolean",
+            "description": "Especifica si el corredor es internacional"
+          },
+          "nombre": {
+            "type": "string",
+            "description": "Especifica el nombre del corredor"
+          },
+          "text": {
+            "type": "string",
+            "description": "Especifica el texto del elemento"
+          },
+          "url": {
+            "type": "string",
+            "description": "Especifica la url del elemento"
+          }
+        },
+        "description": "Modelo para Properties para el formato GeoJson"
+      },
+      "Region": {
+        "type": "object",
+        "properties": {
+          "desde": {
+            "type": "string",
+            "description": "Fecha desde"
+          },
+          "hasta": {
+            "type": "string",
+            "description": "Fecha hasta"
+          },
+          "id": {
+            "type": "integer",
+            "format": "int32",
+            "description": "ID de la región"
+          },
+          "idElemento": {
+            "type": "integer",
+            "format": "int32",
+            "description": "ID Elemento de la región"
+          },
+          "idOrigen": {
+            "type": "integer",
+            "format": "int32",
+            "description": "ID de Origen de la región"
+          },
+          "idPadre": {
+            "type": "integer",
+            "format": "int32",
+            "description": "ID del la región padre, si es que tiene"
+          },
+          "idRge": {
+            "type": "integer",
+            "format": "int32",
+            "description": "ID de la región eléctrica"
+          },
+          "info": {
+            "type": "string",
+            "description": "Información adicional de la región"
+          },
+          "maxEscala": {
+            "type": "object",
+            "description": "Valor de escalado máximo"
+          },
+          "minEscala": {
+            "type": "object",
+            "description": "Valor de escalado mínimo"
+          },
+          "modificado": {
+            "type": "string",
+            "description": "Estado de modificación"
+          },
+          "nombre": {
+            "type": "string",
+            "description": "Nombre de la región"
+          },
+          "subTipo": {
+            "type": "string",
+            "description": "Especificación del sub tipo"
+          }
+        },
+        "description": "Modelo para Región del SADI"
+      },
+      "TensionNominal": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Id de Tensión Nominal"
+          },
+          "valor": {
+            "type": "number",
+            "format": "double",
+            "description": "Valor de Tensión Nominal"
+          }
+        }
+      },
+      "EstacionTransformadora": {
+        "type": "object",
+        "properties": {
+          "descripcion": {
+            "type": "string",
+            "description": "Descripción de la estación transformadora"
+          },
+          "id": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Id de la estación transformadora"
+          },
+          "nemo": {
+            "type": "string",
+            "description": "Nemo de la estación transformadora"
+          }
+        }
+      }
+    }
+  }
+}
